@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Problems</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;
+    min-height:100vh;
+}
+.page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem}
+.topbar{
+    display:flex;align-items:center;
+    justify-content:space-between;margin-bottom:2rem;
+}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:#378ADD}
+.logo-text{font-size:17px;font-weight:600;color:#111}
+.nav{display:flex;gap:6px;align-items:center}
+.nav a{
+    font-size:13px;color:#555;text-decoration:none;
+    padding:5px 12px;border-radius:8px;border:1px solid transparent;
+}
+.nav a:hover{background:#fff;border-color:#e0e0e0;color:#111}
+.nav a.active{background:#fff;border-color:#e0e0e0;color:#111}
+.nav-daily{
+    font-size:13px;font-weight:600;background:#185FA5;color:#fff !important;
+    padding:5px 14px;border-radius:8px;text-decoration:none;
+}
+.nav-daily:hover{opacity:.88}
+.page-header{margin-bottom:1.5rem}
+.page-header h1{font-size:22px;font-weight:600;color:#111;margin-bottom:4px}
+.page-header p{font-size:13px;color:#888}
+.controls{
+    display:flex;align-items:center;gap:10px;
+    flex-wrap:wrap;margin-bottom:1.25rem;
+}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-wrap input{
+    width:100%;padding:8px 12px 8px 36px;
+    border:1px solid #e0e0e0;border-radius:8px;
+    background:#fff;font-size:13px;color:#111;outline:none;
+}
+.search-wrap input:focus{border-color:#378ADD}
+.search-icon{
+    position:absolute;left:11px;top:50%;transform:translateY(-50%);
+    font-size:15px;color:#999;pointer-events:none;
+}
+.filter-btn{
+    display:flex;align-items:center;gap:5px;
+    font-size:12px;padding:7px 14px;border-radius:8px;
+    border:1px solid #e0e0e0;background:#fff;color:#555;
+    cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.filter-btn:hover,.filter-btn.active{background:#111;color:#fff;border-color:#111}
+.filter-btn.diff-easy.active{background:#3B6D11;border-color:#3B6D11;color:#fff}
+.filter-btn.diff-medium.active{background:#854F0B;border-color:#854F0B;color:#fff}
+.filter-btn.diff-hard.active{background:#A32D2D;border-color:#A32D2D;color:#fff}
+.topic-select{
+    font-size:12px;padding:7px 12px;border-radius:8px;
+    border:1px solid #e0e0e0;background:#fff;color:#555;
+    cursor:pointer;outline:none;
+}
+.topic-select:focus{border-color:#378ADD}
+.stats-row{
+    display:flex;gap:10px;margin-bottom:1.5rem;flex-wrap:wrap;
+}
+.stat{
+    background:#ececea;border-radius:8px;
+    padding:.75rem 1.25rem;
+}
+.stat-val{font-size:20px;font-weight:600;color:#111}
+.stat-lbl{font-size:11px;color:#888;margin-top:2px}
+.table-card{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:12px;overflow:hidden;
+}
+table{border-collapse:collapse;width:100%}
+thead tr{background:#f8f8f6;border-bottom:1px solid #e5e5e5}
+th{
+    padding:10px 16px;text-align:left;
+    font-size:11px;font-weight:600;color:#888;
+    text-transform:uppercase;letter-spacing:.05em;
+}
+th:first-child{width:60px}
+th:last-child{width:110px;text-align:center}
+td{
+    padding:12px 16px;font-size:13px;
+    color:#111;border-bottom:1px solid #f0f0ee;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafaf8}
+.num{color:#888;font-size:12px}
+.badge{
+    display:inline-block;font-size:11px;
+    padding:2px 9px;border-radius:5px;font-weight:500;
+}
+.b-easy{background:#EAF3DE;color:#3B6D11}
+.b-medium{background:#FAEEDA;color:#854F0B}
+.b-hard{background:#FCEBEB;color:#A32D2D}
+.b-topic{background:#E6F1FB;color:#185FA5}
+.btn-view{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:600;
+    background:#f5f5f3;color:#111;
+    border:1px solid #e0e0e0;padding:5px 14px;
+    border-radius:7px;cursor:pointer;text-decoration:none;
+    transition:all .15s;
+}
+.btn-view:hover{background:#111;color:#fff;border-color:#111}
+.btn-solved{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:600;
+    background:#EAF3DE;color:#3B6D11;
+    border:1px solid #c0dd97;padding:5px 14px;
+    border-radius:7px;cursor:pointer;text-decoration:none;
+}
+.empty{
+    text-align:center;padding:3rem;
+    color:#888;font-size:14px;
+}
+</style>
+</head>
+<body>
+<div class="page">
+    <div class="topbar">
+        <div class="logo">
+            <div class="logo-dot"></div>
+            <img src="{{ url_for('static', filename='images/LOGO1.svg') }}" height="28">
+        </div>
+        <nav class="nav">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/problems" class="active">Problems</a>
+	    <a href="{{ url_for('statistics') }}">Statistics</a>
+	    <a href="/daily" class="nav-daily">&#9889; Daily challenge</a>
+            <a href="/login">Logout</a>
+        </nav>
+    </div>
+
+    <div class="page-header">
+        <h1>Problem list</h1>
+        <p>Pick a problem and start solving</p>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat">
+            <div class="stat-val" id="total-count">0</div>
+            <div class="stat-lbl">Total</div>
+        </div>
+        <div class="stat">
+            <div class="stat-val" id="solved-count" style="color:#3B6D11">0</div>
+            <div class="stat-lbl">Solved</div>
+        </div>
+        <div class="stat">
+            <div class="stat-val" id="easy-count">0</div>
+            <div class="stat-lbl">Easy</div>
+        </div>
+        <div class="stat">
+            <div class="stat-val" id="medium-count">0</div>
+            <div class="stat-lbl">Medium</div>
+        </div>
+        <div class="stat">
+            <div class="stat-val" id="hard-count">0</div>
+            <div class="stat-lbl">Hard</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="search-wrap">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" id="searchBox" placeholder="Search problems..." oninput="applyFilters()">
+        </div>
+        <select class="topic-select" id="topicFilter" onchange="applyFilters()">
+            <option value="">All topics</option>
+        </select>
+        <button class="filter-btn diff-easy" id="btn-easy" onclick="toggleDiff('Easy')">Easy</button>
+        <button class="filter-btn diff-medium" id="btn-medium" onclick="toggleDiff('Medium')">Medium</button>
+        <button class="filter-btn diff-hard" id="btn-hard" onclick="toggleDiff('Hard')">Hard</button>
+        <button class="filter-btn" id="btn-solved" onclick="toggleSolved()">&#10003; Solved</button>
+    </div>
+
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Topic</th>
+                    <th>Difficulty</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="problemBody">
+                {% for problem in problems %}
+                <tr
+                    data-title="{{ problem.title|lower }}"
+                    data-topic="{{ problem.topic }}"
+                    data-difficulty="{{ problem.difficulty }}"
+                    data-solved="{{ 'true' if problem.id in solved_ids else 'false' }}"
+                    data-id="{{ problem.id }}"
+                >
+                    <td><span class="num">{{ problem.id }}</span></td>
+                    <td>{{ problem.title }}</td>
+                    <td><span class="badge b-topic">{{ problem.topic }}</span></td>
+                    <td>
+                        <span class="badge b-{{ problem.difficulty|lower }}">
+                            {{ problem.difficulty }}
+                        </span>
+                    </td>
+                    <td style="text-align:center">
+                        {% if problem.id in solved_ids %}
+                        <a href="{{ url_for('problem', id=problem.id) }}" class="btn-solved">
+                            &#10003; Solved
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('problem', id=problem.id) }}" class="btn-view">
+                            Solve &#8594;
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="empty" id="empty-msg" style="display:none">No problems match your filters.</div>
+    </div>
+</div>
+
+<script>
+const diffActive = {Easy:false, Medium:false, Hard:false};
+let showSolvedOnly = false;
+
+function toggleDiff(d){
+    diffActive[d] = !diffActive[d];
+    const map = {Easy:'btn-easy', Medium:'btn-medium', Hard:'btn-hard'};
+    document.getElementById(map[d]).classList.toggle('active', diffActive[d]);
+    applyFilters();
+}
+
+function toggleSolved(){
+    showSolvedOnly = !showSolvedOnly;
+    document.getElementById('btn-solved').classList.toggle('active', showSolvedOnly);
+    applyFilters();
+}
+
+function applyFilters(){
+    const search = document.getElementById('searchBox').value.toLowerCase();
+    const topic = document.getElementById('topicFilter').value;
+    const anyDiff = Object.values(diffActive).some(Boolean);
+    const rows = document.querySelectorAll('#problemBody tr');
+    let visible = 0;
+
+    rows.forEach(row => {
+        const title = row.dataset.title || '';
+        const rtopic = row.dataset.topic || '';
+        const rdiff = row.dataset.difficulty || '';
+        const solved = row.dataset.solved === 'true';
+
+        const matchSearch = title.includes(search);
+        const matchTopic = !topic || rtopic === topic;
+        const matchDiff = !anyDiff || diffActive[rdiff];
+        const matchSolved = !showSolvedOnly || solved;
+
+        const show = matchSearch && matchTopic && matchDiff && matchSolved;
+        row.style.display = show ? '' : 'none';
+        if(show) visible++;
+    });
+
+    document.getElementById('empty-msg').style.display = visible === 0 ? '' : 'none';
+}
+
+function buildTopicFilter(){
+    const rows = document.querySelectorAll('#problemBody tr');
+    const topics = [...new Set([...rows].map(r => r.dataset.topic).filter(Boolean))].sort();
+    const sel = document.getElementById('topicFilter');
+    topics.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t; opt.textContent = t;
+        sel.appendChild(opt);
+    });
+}
+
+function buildStats(){
+    const rows = document.querySelectorAll('#problemBody tr');
+    let easy=0, medium=0, hard=0, solved=0;
+    rows.forEach(r => {
+        const d = r.dataset.difficulty;
+        if(d==='Easy') easy++;
+        else if(d==='Medium') medium++;
+        else if(d==='Hard') hard++;
+        if(r.dataset.solved==='true') solved++;
+    });
+    document.getElementById('total-count').textContent = rows.length;
+    document.getElementById('solved-count').textContent = solved;
+    document.getElementById('easy-count').textContent = easy;
+    document.getElementById('medium-count').textContent = medium;
+    document.getElementById('hard-count').textContent = hard;
+}
+
+buildTopicFilter();
+buildStats();
+</script>
+</body>
+</html>

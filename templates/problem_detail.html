@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>{{ problem.title }}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+/* ── Top bar ── */
+.topbar{
+    display:flex;align-items:center;
+    justify-content:space-between;
+    padding:0 1.25rem;height:46px;
+    background:#fff;border-bottom:1px solid #e5e5e5;
+    flex-shrink:0;
+}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:#378ADD}
+.logo-img{height:22px}
+.nav{display:flex;gap:4px}
+.nav a{
+    font-size:12px;color:#555;text-decoration:none;
+    padding:4px 10px;border-radius:7px;border:1px solid transparent;
+}
+.nav a:hover{background:#f5f5f3;border-color:#e0e0e0;color:#111}
+.topbar-right{display:flex;align-items:center;gap:7px}
+.prob-title-bar{font-size:13px;font-weight:600;color:#111}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:500}
+.b-easy{background:#EAF3DE;color:#3B6D11}
+.b-medium{background:#FAEEDA;color:#854F0B}
+.b-hard{background:#FCEBEB;color:#A32D2D}
+.b-topic{background:#E6F1FB;color:#185FA5}
+
+/* ── Main layout ── */
+.main{
+    display:grid;
+    grid-template-columns:260px 260px 1fr;
+    flex:1;
+    overflow:hidden;
+}
+
+/* ── Shared panel ── */
+.panel{
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    border-right:1px solid #e5e5e5;
+    background:#fff;
+}
+.panel:last-child{border-right:none;background:#1e1e2e}
+.panel-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 .875rem;height:36px;
+    background:#fff;border-bottom:1px solid #e5e5e5;
+    flex-shrink:0;
+}
+.panel-title{
+    font-size:11px;font-weight:600;color:#888;
+    text-transform:uppercase;letter-spacing:.06em;
+    display:flex;align-items:center;gap:5px;
+}
+.panel-body{
+    flex:1;overflow-y:auto;padding:.875rem;
+}
+.panel-body::-webkit-scrollbar{width:3px}
+.panel-body::-webkit-scrollbar-thumb{background:#e0e0e0;border-radius:2px}
+
+/* ── Panel 1: Problem ── */
+.sec-label{
+    font-size:10px;font-weight:600;color:#bbb;
+    text-transform:uppercase;letter-spacing:.06em;
+    margin:12px 0 4px;
+}
+.sec-label:first-of-type{margin-top:0}
+.sec-text{font-size:12px;color:#333;line-height:1.65}
+.sec-text code{
+    background:#f1efe8;padding:1px 4px;
+    border-radius:3px;font-size:11px;font-family:monospace;
+}
+.divider{height:1px;background:#f5f5f3;margin:10px 0}
+.constraints-box{
+    background:#fafaf8;border:1px solid #ececea;
+    border-radius:6px;padding:8px 10px;
+    font-size:11px;color:#555;line-height:1.6;font-family:monospace;
+}
+
+/* ── Panel 2: Test cases ── */
+.tc-tabs{
+    display:flex;border-bottom:1px solid #e5e5e5;
+    flex-shrink:0;background:#fff;
+}
+.tc-tab{
+    font-size:11px;padding:7px 12px;cursor:pointer;
+    color:#999;border-bottom:2px solid transparent;transition:all .15s;
+}
+.tc-tab.active{color:#111;font-weight:600;border-bottom-color:#378ADD}
+.tc-tab:hover:not(.active){color:#555}
+.tc-card{
+    border:1px solid #ececea;border-radius:7px;
+    overflow:hidden;margin-bottom:8px;
+}
+.tc-card-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 10px;background:#f8f8f6;border-bottom:1px solid #ececea;
+}
+.tc-num{font-size:11px;font-weight:600;color:#666}
+.tc-vis-badge{
+    font-size:10px;padding:1px 7px;border-radius:4px;
+    background:#E6F1FB;color:#185FA5;font-weight:500;
+}
+.tc-body{padding:8px 10px}
+.tc-row{margin-bottom:7px}
+.tc-row:last-child{margin-bottom:0}
+.tc-field{
+    font-size:10px;font-weight:600;color:#bbb;
+    text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;
+}
+.tc-value{
+    font-size:11px;font-family:monospace;color:#222;
+    background:#f5f5f3;border-radius:4px;
+    padding:5px 7px;line-height:1.5;white-space:pre-wrap;word-break:break-all;
+}
+.tc-output-val{
+    font-size:11px;font-family:monospace;
+    background:#EAF3DE;color:#3B6D11;
+    border-radius:4px;padding:5px 7px;line-height:1.5;
+}
+.hidden-info{
+    display:flex;align-items:center;gap:8px;
+    background:#fafaf8;border:1px solid #ececea;
+    border-radius:7px;padding:10px 12px;
+    font-size:11px;color:#888;
+}
+.run-placeholder{
+    text-align:center;padding:2rem .5rem;
+    color:#bbb;font-size:12px;
+}
+.run-placeholder .icon{font-size:22px;margin-bottom:6px}
+.tc-run-card{
+    border:1px solid #ececea;border-radius:7px;
+    overflow:hidden;margin-bottom:8px;
+}
+.tc-run-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 10px;background:#f8f8f6;border-bottom:1px solid #ececea;
+}
+
+/* ── Panel 3: Editor ── */
+.editor-toolbar{
+    display:flex;align-items:center;gap:7px;
+    padding:0 .875rem;height:36px;
+    background:#2a2a3e;border-bottom:1px solid #313244;
+    flex-shrink:0;
+}
+.lang-select{
+    font-size:11px;padding:3px 7px;border-radius:6px;
+    border:1px solid #444;background:#1e1e2e;
+    color:#cdd6f4;cursor:pointer;outline:none;
+}
+.spacer{flex:1}
+.btn-run{
+    display:flex;align-items:center;gap:4px;
+    font-size:11px;font-weight:600;
+    background:#2a2a3e;color:#cdd6f4;
+    border:1px solid #444;padding:4px 13px;
+    border-radius:6px;cursor:pointer;transition:all .15s;
+}
+.btn-run:hover{background:#444;color:#fff}
+.btn-submit{
+    display:flex;align-items:center;gap:4px;
+    font-size:11px;font-weight:600;
+    background:#185FA5;color:#fff;
+    border:none;padding:4px 14px;
+    border-radius:6px;cursor:pointer;transition:opacity .15s;
+}
+.btn-submit:hover{opacity:.85}
+
+/* ── Editor box ── */
+.editor-box{
+    flex:1;display:flex;flex-direction:column;
+    margin:.75rem;border:1px solid #313244;
+    border-radius:8px;overflow:hidden;min-height:0;
+}
+.editor-inner{
+    display:flex;
+    flex:1;
+    overflow:hidden;
+    background:#1e1e2e;
+    /* Editor takes ~60% of box height */
+    min-height:0;
+}
+.line-nums{
+    padding:10px 6px;text-align:right;
+    font-size:12px;font-family:'Courier New',monospace;
+    line-height:1.6;color:#6272a4;background:#1e1e2e;
+    user-select:none;min-width:38px;
+    border-right:1px solid #313244;overflow:hidden;
+    flex-shrink:0;
+}
+.code-area{
+    flex:1;padding:10px;font-size:12px;
+    font-family:'Courier New',monospace;line-height:1.6;
+    background:transparent;border:none;outline:none;
+    color:#cdd6f4;resize:none;caret-color:#cdd6f4;
+}
+.code-area::placeholder{color:#6272a4}
+
+/* ── Output section — TALLER ── */
+.output-section{
+    flex-shrink:0;
+    border-top:1px solid #313244;
+    background:#181825;
+    /* Takes ~40% of box height — set via flex on editor-box children */
+    height:42%;
+    display:flex;
+    flex-direction:column;
+    min-height:180px;
+    max-height:320px;
+}
+.output-tabs{
+    display:flex;padding:0 10px;
+    border-bottom:1px solid #313244;
+    flex-shrink:0;
+}
+.output-tab{
+    font-size:11px;padding:6px 11px;cursor:pointer;
+    color:#6272a4;border-bottom:2px solid transparent;
+    transition:all .15s;
+}
+.output-tab.active{color:#cdd6f4;border-bottom-color:#378ADD}
+.output-tab:hover:not(.active){color:#aaa}
+
+/* ── Output body — scrollable, fills remaining height ── */
+.output-body{
+    flex:1;
+    padding:8px 12px;font-size:11px;
+    font-family:'Courier New',monospace;
+    overflow-y:auto;line-height:1.6;
+    white-space:pre-wrap;
+}
+.output-body::-webkit-scrollbar{width:3px}
+.output-body::-webkit-scrollbar-thumb{background:#313244;border-radius:2px}
+.out-default{color:#6272a4}
+.out-success{color:#a6e3a1}
+.out-error{color:#f38ba8}
+.out-info{color:#89b4fa}
+.out-warn{color:#f9e2af}
+
+/* ── Verdict styles ── */
+.verdict-header{
+    display:flex;align-items:center;gap:8px;
+    padding:8px 10px;border-radius:6px;
+    margin-bottom:10px;
+}
+.verdict-header.ac{background:rgba(166,227,161,.12);border:1px solid rgba(166,227,161,.25)}
+.verdict-header.wa{background:rgba(243,139,168,.12);border:1px solid rgba(243,139,168,.25)}
+.verdict-header.err{background:rgba(249,226,175,.12);border:1px solid rgba(249,226,175,.25)}
+.verdict-icon{font-size:16px}
+.verdict-title{font-size:12px;font-weight:700}
+.verdict-title.ac{color:#a6e3a1}
+.verdict-title.wa{color:#f38ba8}
+.verdict-title.err{color:#f9e2af}
+.verdict-score{font-size:11px;color:#6272a4;margin-left:auto}
+
+/* ── Failed test case in verdict ── */
+.failed-tc{
+    border:1px solid #313244;border-radius:6px;
+    overflow:hidden;margin-bottom:8px;
+}
+.failed-tc-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:5px 10px;background:#252535;
+    border-bottom:1px solid #313244;
+}
+.failed-tc-label{font-size:10px;font-weight:600;color:#6272a4;text-transform:uppercase;letter-spacing:.04em}
+.failed-badge{
+    font-size:10px;padding:1px 7px;border-radius:4px;
+    font-weight:600;
+}
+.failed-badge.wa{background:rgba(243,139,168,.2);color:#f38ba8}
+.failed-badge.tle{background:rgba(249,226,175,.2);color:#f9e2af}
+.failed-badge.err{background:rgba(249,226,175,.2);color:#f9e2af}
+.failed-tc-body{padding:8px 10px}
+.failed-row{margin-bottom:6px}
+.failed-row:last-child{margin-bottom:0}
+.failed-field{
+    font-size:9px;font-weight:600;color:#6272a4;
+    text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;
+}
+.failed-val{
+    font-size:11px;font-family:'Courier New',monospace;
+    background:#1e1e2e;border-radius:4px;
+    padding:4px 7px;line-height:1.5;
+    white-space:pre-wrap;word-break:break-all;color:#cdd6f4;
+}
+.failed-val.expected{color:#a6e3a1;background:rgba(166,227,161,.07)}
+.failed-val.actual.wrong{color:#f38ba8;background:rgba(243,139,168,.07)}
+.divider-dark{height:1px;background:#313244;margin:6px 0}
+
+/* result badges */
+.result-badge{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11px;font-weight:600;padding:2px 8px;
+    border-radius:4px;margin-bottom:6px;
+}
+.result-ac{background:#EAF3DE;color:#3B6D11}
+.result-wa{background:#FCEBEB;color:#A32D2D}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="logo-dot"></div>
+        <img src="{{ url_for('static', filename='images/LOGO1.svg') }}" class="logo-img">
+        <nav class="nav">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('problems') }}">Problems</a>
+	    <a href="{{ url_for('statistics') }}">Statistics</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </div>
+    <div class="topbar-right">
+        <span class="prob-title-bar">{{ problem.title }}</span>
+        <span class="badge b-{{ problem.difficulty|lower }}">{{ problem.difficulty }}</span>
+        <span class="badge b-topic">{{ problem.topic }}</span>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- ── Panel 1: Problem Statement ── -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">&#128196; Problem</div>
+        </div>
+        <div class="panel-body">
+            <div class="sec-label">Description</div>
+            <p class="sec-text">{{ problem.problem_statement }}</p>
+            <div class="divider"></div>
+            <div class="sec-label">Explanation</div>
+            <p class="sec-text">{{ problem.explanation }}</p>
+            <div class="divider"></div>
+            <div class="sec-label">Input Format</div>
+            <p class="sec-text">{{ problem.input_format }}</p>
+            <div class="divider"></div>
+            <div class="sec-label">Output Format</div>
+            <p class="sec-text">{{ problem.output_format }}</p>
+            <div class="divider"></div>
+            <div class="sec-label">Constraints</div>
+            <div class="constraints-box">{{ problem.constraints }}</div>
+        </div>
+    </div>
+
+    <!-- ── Panel 2: Test Cases ── -->
+    <div class="panel" style="display:flex;flex-direction:column;overflow:hidden">
+        <div class="panel-header">
+            <div class="panel-title">&#9881; Test Cases</div>
+            <span style="font-size:10px;color:#bbb">
+                {{ sample_cases|length }} visible &nbsp;·&nbsp; {{ hidden_count }} hidden
+            </span>
+        </div>
+        <div class="tc-tabs">
+            <div class="tc-tab active" onclick="switchTab('sample',this)">Sample</div>
+            <div class="tc-tab" onclick="switchTab('hidden',this)">Hidden</div>
+            <div class="tc-tab" onclick="switchTab('runout',this)">Run Output</div>
+        </div>
+
+        <!-- Sample tab -->
+        <div class="panel-body" id="tab-sample">
+            {% for tc in sample_cases %}
+            <div class="tc-card">
+                <div class="tc-card-header">
+                    <span class="tc-num">Case {{ loop.index }}</span>
+                    <span class="tc-vis-badge">Visible</span>
+                </div>
+                <div class="tc-body">
+                    <div class="tc-row">
+                        <div class="tc-field">Input</div>
+                        <div class="tc-value">{{ tc.input_data }}</div>
+                    </div>
+                    <div class="tc-row">
+                        <div class="tc-field">Expected Output</div>
+                        <div class="tc-output-val">{{ tc.expected_output }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Hidden tab -->
+        <div class="panel-body" id="tab-hidden" style="display:none">
+            <div class="hidden-info">
+                &#128274;&nbsp;
+                <span>
+                    <strong>{{ hidden_count }} hidden test cases</strong> run on submit.
+                    Pass all visible cases first.
+                </span>
+            </div>
+        </div>
+
+        <!-- Run Output tab -->
+        <div class="panel-body" id="tab-runout" style="display:none">
+            <div class="run-placeholder" id="run-placeholder">
+                <div class="icon">&#9654;</div>
+                <div style="font-weight:600;color:#777;margin-bottom:3px">No output yet</div>
+                <div>Hit Run to see results here.</div>
+            </div>
+            <div id="run-results"></div>
+        </div>
+    </div>
+
+    <!-- ── Panel 3: Editor ── -->
+    <div class="panel">
+        <div class="editor-toolbar">
+            <select class="lang-select" id="lang">
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+                <option value="javascript">JavaScript</option>
+            </select>
+            <div class="spacer"></div>
+            <button class="btn-run" onclick="runCode()">&#9654; Run</button>
+            <button class="btn-submit" onclick="submitCode()">&#10003; Submit</button>
+        </div>
+
+        <div class="editor-box">
+            <!-- Code area -->
+            <div class="editor-inner">
+                <div class="line-nums" id="line-nums">1</div>
+                <textarea
+                    class="code-area"
+                    id="code-editor"
+                    spellcheck="false"
+                    placeholder="# Write your solution here..."></textarea>
+            </div>
+
+            <!-- Output section -->
+            <div class="output-section">
+                <div class="output-tabs">
+                    <div class="output-tab active" onclick="switchOutputTab('console',this)">Console</div>
+                    <div class="output-tab" onclick="switchOutputTab('verdict',this)">Verdict</div>
+                </div>
+                <div class="output-body" id="out-console">
+                    <span class="out-default">Run your code to see output...</span>
+                </div>
+                <div class="output-body" id="out-verdict" style="display:none">
+                    <span class="out-default">Submit to see verdict...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/* ── Tab switching ── */
+function switchTab(name, el){
+    ['sample','hidden','runout'].forEach(t =>
+        document.getElementById('tab-'+t).style.display = 'none'
+    );
+    document.getElementById('tab-'+name).style.display = '';
+    document.querySelectorAll('.tc-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function switchOutputTab(name, el){
+    document.getElementById('out-console').style.display = name==='console' ? '' : 'none';
+    document.getElementById('out-verdict').style.display = name==='verdict' ? '' : 'none';
+    document.querySelectorAll('.output-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+/* ── Line numbers ── */
+const editor   = document.getElementById('code-editor');
+const lineNums = document.getElementById('line-nums');
+
+function updateLineNumbers(){
+    const lines = editor.value.split('\n').length;
+    lineNums.innerHTML = Array.from({length:lines},(_,i)=>i+1).join('<br>');
+}
+editor.addEventListener('input', updateLineNumbers);
+editor.addEventListener('keydown', function(e){
+    if(e.key==='Tab'){
+        e.preventDefault();
+        const s = editor.selectionStart;
+        editor.value = editor.value.substring(0,s)+'    '+editor.value.substring(editor.selectionEnd);
+        editor.selectionStart = editor.selectionEnd = s+4;
+        updateLineNumbers();
+    }
+});
+editor.addEventListener('scroll', () => { lineNums.scrollTop = editor.scrollTop; });
+
+/* ── Helpers ── */
+function escHtml(s){
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function setConsole(html){
+    document.getElementById('out-console').innerHTML = html;
+    switchOutputTab('console', document.querySelectorAll('.output-tab')[0]);
+}
+
+function setVerdict(html){
+    document.getElementById('out-verdict').innerHTML = html;
+    switchOutputTab('verdict', document.querySelectorAll('.output-tab')[1]);
+}
+
+/* ── Run ── */
+function runCode(){
+    const code = editor.value.trim();
+    if(!code){ setConsole('<span class="out-error">Nothing to run.</span>'); return; }
+    setConsole('<span class="out-info">Running against sample cases...</span>');
+
+    fetch('/run',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+            code, language: document.getElementById('lang').value,
+            problem_id:'{{ problem.id }}'
+        })
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        // Console output
+        const lines = (data.results||[]).map((r,i)=>
+            `<span class="${r.passed?'out-success':'out-error'}">Case ${i+1}: ${r.passed?'✓ Passed':'✗ Failed'} — Output: ${escHtml(r.actual)}</span>`
+        ).join('\n');
+        setConsole(lines || '<span class="out-default">No output.</span>');
+
+        // Run results tab
+        const results = data.results || [];
+        if(results.length){
+            document.getElementById('run-placeholder').style.display = 'none';
+            document.getElementById('run-results').innerHTML = results.map((r,i)=>`
+                <div class="tc-run-card">
+                    <div class="tc-run-header">
+                        <span class="tc-num">Case ${i+1}</span>
+                        <span class="result-badge ${r.passed?'result-ac':'result-wa'}">
+                            ${r.passed?'&#10003; Passed':'&#10007; Wrong'}
+                        </span>
+                    </div>
+                    <div class="tc-body">
+                        <div class="tc-row">
+                            <div class="tc-field">Input</div>
+                            <div class="tc-value">${escHtml(r.input)}</div>
+                        </div>
+                        <div class="tc-row">
+                            <div class="tc-field">Your Output</div>
+                            <div class="tc-value">${escHtml(r.actual)}</div>
+                        </div>
+                        <div class="tc-row">
+                            <div class="tc-field">Expected</div>
+                            <div class="tc-output-val">${escHtml(r.expected)}</div>
+                        </div>
+                    </div>
+                </div>`).join('');
+            switchTab('runout', document.querySelectorAll('.tc-tab')[2]);
+        }
+    })
+    .catch(()=>setConsole('<span class="out-error">Error connecting to server.</span>'));
+}
+
+/* ── Submit ── */
+function submitCode(){
+    const code = editor.value.trim();
+    if(!code){ setVerdict('<span class="out-error">Please write your solution first.</span>'); return; }
+    setVerdict('<span class="out-info">Evaluating all test cases...</span>');
+
+    fetch('/submit',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+            code, language: document.getElementById('lang').value,
+            problem_id:'{{ problem.id }}'
+        })
+    })
+    .then(r=>r.json())
+    .then(data=>{
+        const passed  = data.passed  ?? 0;
+        const total   = data.total   ?? 0;
+        const ac      = data.status  === 'accepted';
+        const results = data.results || [];
+        const verdict = data.verdict || (ac ? 'Accepted' : 'Wrong Answer');
+
+        // Classify verdict type
+        const isErr = ['Runtime Error','Compilation Error','Time Limit Exceeded'].includes(verdict);
+        const cls   = ac ? 'ac' : isErr ? 'err' : 'wa';
+        const icon  = ac ? '✓' : isErr ? '⚠' : '✗';
+
+        // Find first failed test case
+        const failed = results.filter(r => !r.passed);
+
+        let html = `
+        <div class="verdict-header ${cls}">
+            <span class="verdict-icon">${icon}</span>
+            <span class="verdict-title ${cls}">${escHtml(verdict)}</span>
+            <span class="verdict-score">${passed} / ${total} passed</span>
+        </div>`;
+
+        if(ac){
+            // All passed
+            html += `<div style="color:#a6e3a1;font-size:11px;margin-bottom:8px">
+                &#127881; All ${total} test cases passed! Great work.
+            </div>`;
+
+        } else if(isErr && data.error){
+            // Runtime / compile / TLE error
+            html += `<div style="color:#f9e2af;font-size:11px;margin-bottom:6px">
+                Error details:
+            </div>
+            <div class="failed-val" style="color:#f9e2af;background:rgba(249,226,175,.07);
+                border:1px solid rgba(249,226,175,.15);border-radius:5px;
+                padding:8px 10px;margin-bottom:8px;font-size:11px;">
+                ${escHtml(data.error)}
+            </div>`;
+
+        } else if(failed.length > 0){
+            // Wrong answer — show each failed case
+            const sampleFailed = failed.filter(r => !r.is_hidden);
+            const hiddenFailed = failed.filter(r => r.is_hidden);
+
+            if(sampleFailed.length > 0){
+                html += `<div style="color:#6272a4;font-size:10px;
+                    text-transform:uppercase;letter-spacing:.05em;
+                    margin-bottom:6px;">
+                    Failed visible cases (${sampleFailed.length})
+                </div>`;
+
+                sampleFailed.forEach((r, i) => {
+                    const errType = r.error === 'TLE' ? 'TLE' : 'WA';
+                    html += `
+                    <div class="failed-tc">
+                        <div class="failed-tc-header">
+                            <span class="failed-tc-label">Test Case ${i+1}</span>
+                            <span class="failed-badge ${errType === 'TLE' ? 'tle' : 'wa'}">
+                                ${errType === 'TLE' ? 'Time Limit' : 'Wrong Answer'}
+                            </span>
+                        </div>
+                        <div class="failed-tc-body">
+                            <div class="failed-row">
+                                <div class="failed-field">Input</div>
+                                <div class="failed-val">${escHtml(r.input)}</div>
+                            </div>
+                            <div class="divider-dark"></div>
+                            <div class="failed-row">
+                                <div class="failed-field">Your Output</div>
+                                <div class="failed-val actual wrong">${escHtml(r.actual)}</div>
+                            </div>
+                            <div class="divider-dark"></div>
+                            <div class="failed-row">
+                                <div class="failed-field">Expected Output</div>
+                                <div class="failed-val expected">${escHtml(r.expected)}</div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+            }
+
+            if(hiddenFailed.length > 0){
+                html += `
+                <div class="failed-tc" style="margin-top:${sampleFailed.length?'10px':'0'}">
+                    <div class="failed-tc-header">
+                        <span class="failed-tc-label">&#128274; Hidden Cases</span>
+                        <span class="failed-badge wa">${hiddenFailed.length} failed</span>
+                    </div>
+                    <div class="failed-tc-body">
+                        <div style="color:#6272a4;font-size:11px;padding:4px 0">
+                            ${hiddenFailed.length} hidden test case${hiddenFailed.length>1?'s':''} 
+                            failed. Input and expected output not shown for hidden cases.
+                        </div>
+                    </div>
+                </div>`;
+            }
+        }
+
+        setVerdict(html);
+    })
+    .catch(()=>setVerdict('<span class="out-error">Error connecting to server.</span>'));
+}
+</script>
+</body>
+</html>

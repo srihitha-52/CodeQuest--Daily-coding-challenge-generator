@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;
+    min-height:100vh;
+}
+
+/* ── Top bar ── */
+.topbar{
+    display:flex;align-items:center;
+    justify-content:space-between;
+    padding:0 2rem;height:52px;
+    background:#fff;
+    border-bottom:1px solid #e5e5e5;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:#378ADD}
+.nav{display:flex;gap:6px;align-items:center}
+.nav a{
+    font-size:13px;color:#666;text-decoration:none;
+    padding:6px 14px;border-radius:8px;border:1px solid transparent;
+    transition:all .15s;
+}
+.nav a:hover,.nav a.active{background:#f5f5f3;border-color:#e0e0e0;color:#111}
+.nav-daily{
+    font-size:13px;font-weight:600;
+    background:#185FA5;color:#fff !important;
+    padding:6px 16px;border-radius:8px;
+    text-decoration:none;transition:opacity .15s;
+}
+.nav-daily:hover{opacity:.88}
+
+/* ── Page layout ── */
+.page{
+    max-width:1100px;
+    margin:0 auto;
+    padding:2.5rem 2rem;
+}
+
+/* ── Welcome ── */
+.welcome-row{
+    display:flex;align-items:center;
+    justify-content:space-between;
+    margin-bottom:2rem;
+}
+.welcome-left h1{
+    font-size:28px;font-weight:600;color:#111;margin-bottom:4px;
+}
+.welcome-left p{font-size:14px;color:#888}
+.welcome-right{
+    display:flex;align-items:center;gap:10px;
+}
+.date-chip{
+    font-size:13px;color:#888;background:#fff;
+    border:1px solid #e5e5e5;padding:6px 14px;
+    border-radius:8px;
+}
+
+/* ── Grid layout ── */
+.grid-top{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-bottom:14px;
+}
+.grid-mid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:14px;
+    margin-bottom:14px;
+}
+.grid-bot{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+
+/* ── Shared card ── */
+.card{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:14px;padding:1.5rem;
+}
+
+/* ── Stat cards ── */
+.stat-card{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:14px;padding:1.25rem 1.5rem;
+    display:flex;flex-direction:column;gap:6px;
+}
+.stat-label{
+    font-size:12px;color:#888;
+    display:flex;align-items:center;gap:6px;
+}
+.stat-label .icon{font-size:16px}
+.stat-val{
+    font-size:32px;font-weight:700;color:#111;
+    line-height:1;transition:all .4s ease;
+}
+.stat-val.bump{transform:scale(1.15);color:#185FA5}
+.stat-sub{font-size:12px;color:#bbb;margin-top:2px}
+.stat-trend{
+    font-size:11px;margin-top:4px;
+    display:flex;align-items:center;gap:4px;
+}
+.trend-up{color:#3B6D11}
+.trend-neutral{color:#888}
+
+/* ── Challenge card ── */
+.challenge-card{
+    display:flex;align-items:center;
+    justify-content:space-between;gap:16px;
+}
+.challenge-left{display:flex;align-items:center;gap:16px}
+.challenge-icon{
+    width:52px;height:52px;border-radius:12px;
+    background:#E6F1FB;display:flex;
+    align-items:center;justify-content:center;font-size:26px;
+    flex-shrink:0;
+}
+.challenge-tag{
+    display:inline-block;font-size:11px;
+    padding:3px 9px;border-radius:6px;
+    background:#EAF3DE;color:#3B6D11;
+    font-weight:500;margin-bottom:6px;
+}
+.challenge-title{font-size:16px;font-weight:600;color:#111;margin-bottom:3px}
+.challenge-meta{font-size:12px;color:#888}
+.btn-solve{
+    display:flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:600;
+    background:#185FA5;color:#fff;
+    border:none;padding:10px 22px;
+    border-radius:9px;cursor:pointer;
+    text-decoration:none;transition:opacity .15s;
+    white-space:nowrap;
+}
+.btn-solve:hover{opacity:.88}
+
+/* ── Progress card ── */
+.prog-header{
+    display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:14px;
+}
+.card-title{font-size:15px;font-weight:600;color:#111}
+.prog-pct{font-size:13px;color:#888}
+.prog-track{
+    height:8px;background:#f0f0ee;
+    border-radius:4px;overflow:hidden;margin-bottom:14px;
+}
+.prog-fill{height:100%;border-radius:4px;background:#378ADD;transition:width 1s ease}
+.prog-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:10px;margin-bottom:14px;
+}
+.prog-stat{
+    background:#f8f8f6;border-radius:8px;
+    padding:.75rem;text-align:center;
+}
+.prog-stat-val{font-size:18px;font-weight:600;color:#111}
+.prog-stat-lbl{font-size:11px;color:#888;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{
+    font-size:11px;padding:4px 11px;
+    border-radius:6px;border:1px solid #e5e5e5;color:#666;
+}
+
+/* ── Activity card ── */
+.activity-header{
+    display:flex;justify-content:space-between;
+    align-items:center;margin-bottom:1.25rem;
+}
+.activity-link{font-size:12px;color:#185FA5;text-decoration:none}
+.activity-link:hover{text-decoration:underline}
+.activity-row{
+    display:flex;align-items:center;
+    justify-content:space-between;
+    padding:10px 0;border-bottom:1px solid #f5f5f3;
+}
+.activity-row:last-child{border-bottom:none}
+.activity-left{display:flex;align-items:center;gap:12px}
+.activity-icon{
+    width:34px;height:34px;border-radius:8px;
+    background:#EAF3DE;display:flex;
+    align-items:center;justify-content:center;
+    font-size:15px;flex-shrink:0;
+}
+.activity-icon.wrong{background:#FCEBEB}
+.activity-name{font-size:13px;color:#111;font-weight:500;margin-bottom:2px}
+.activity-meta{font-size:11px;color:#aaa}
+.activity-right{display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;padding:2px 8px;border-radius:5px;font-weight:500}
+.b-easy{background:#EAF3DE;color:#3B6D11}
+.b-medium{background:#FAEEDA;color:#854F0B}
+.b-hard{background:#FCEBEB;color:#A32D2D}
+.verdict-ac{font-size:12px;color:#3B6D11;font-weight:600}
+.verdict-wa{font-size:12px;color:#A32D2D;font-weight:600}
+.activity-empty{
+    text-align:center;padding:2.5rem 1rem;
+    font-size:13px;color:#bbb;
+}
+
+/* ── Quick links card ── */
+.quick-links{display:flex;flex-direction:column;gap:10px}
+.quick-link{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;border-radius:10px;
+    border:1px solid #e5e5e5;background:#fafaf8;
+    text-decoration:none;color:#111;
+    transition:all .15s;
+}
+.quick-link:hover{background:#f0f7ff;border-color:#378ADD;color:#185FA5}
+.quick-link-icon{font-size:20px}
+.quick-link-text{font-size:13px;font-weight:500}
+.quick-link-sub{font-size:11px;color:#aaa;margin-top:1px}
+.quick-link-arrow{margin-left:auto;font-size:14px;color:#ccc}
+
+/* ── Tips card ── */
+.tip-item{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:10px 0;border-bottom:1px solid #f5f5f3;
+}
+.tip-item:last-child{border-bottom:none}
+.tip-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:#378ADD;flex-shrink:0;margin-top:5px;
+}
+.tip-text{font-size:12px;color:#555;line-height:1.6}
+
+/* ── Streak dots ── */
+.streak-row{
+    display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;
+}
+.streak-dot{
+    width:28px;height:28px;border-radius:6px;
+    background:#f0f0ee;display:flex;
+    align-items:center;justify-content:center;
+    font-size:10px;color:#aaa;
+}
+.streak-dot.done{background:#EAF3DE;color:#3B6D11;font-weight:600}
+.streak-dot.today{background:#185FA5;color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+    <div class="logo">
+        <div class="logo-dot"></div>
+        <img src="{{ url_for('static', filename='images/LOGO1.svg') }}" height="28">
+    </div>
+    <nav class="nav">
+        <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+        <a href="{{ url_for('problems') }}">Problems</a>
+	<a href="{{ url_for('statistics') }}">Statistics</a>
+	<a href="{{ url_for('daily') }}" class="nav-daily">&#9889; Daily Challenge</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</div>
+
+<div class="page">
+
+    <!-- Welcome row -->
+    <div class="welcome-row">
+        <div class="welcome-left">
+            <h1>{{ session['username'] }} 👋</h1>
+            <p>Here's your coding progress at a glance</p>
+        </div>
+        <div class="welcome-right">
+            <div class="date-chip" id="date-chip"></div>
+        </div>
+    </div>
+
+    <!-- ── Top row: 4 stat cards ── -->
+    <div class="grid-top">
+        <div class="stat-card">
+            <div class="stat-label"><span class="icon">✓</span> Problems Solved</div>
+            <div class="stat-val" id="solved-val">{{ solved_count }}</div>
+            <div class="stat-sub">total accepted</div>
+            <div class="stat-trend trend-up">
+                {% if solved_count > 0 %}&#8599; Keep it up!{% else %}<span class="trend-neutral">Start solving!</span>{% endif %}
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label"><span class="icon">🔥</span> Current Streak</div>
+            <div class="stat-val">{{ streak }}</div>
+            <div class="stat-sub">day streak</div>
+            <div class="stat-trend {{ 'trend-up' if streak > 0 else 'trend-neutral' }}">
+                {% if streak > 0 %}&#8599; Active streak!{% else %}Solve today to start{% endif %}
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label"><span class="icon">📅</span> Weekly Goal</div>
+            <div class="stat-val" id="weekly-val">0</div>
+            <div class="stat-sub">this week</div>
+            <div class="stat-trend trend-neutral">Goal: 5 problems</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label"><span class="icon">🏆</span> Rank</div>
+            <div class="stat-val">—</div>
+            <div class="stat-sub">keep going!</div>
+            <div class="stat-trend trend-neutral">Solve more to rank</div>
+        </div>
+    </div>
+
+    <!-- ── Mid row: activity + progress ── -->
+    <div class="grid-mid">
+
+        <!-- Recent submissions -->
+        <div class="card">
+            <div class="activity-header">
+                <span class="card-title">Recent Submissions</span>
+                <a href="{{ url_for('problems') }}" class="activity-link">All problems &#8594;</a>
+            </div>
+            {% if recent_submissions %}
+                {% for sub in recent_submissions %}
+                <div class="activity-row">
+                    <div class="activity-left">
+                        <div class="activity-icon {{ '' if sub.status == 'accepted' else 'wrong' }}">
+                            {{ '✓' if sub.status == 'accepted' else '✗' }}
+                        </div>
+                        <div>
+                            <div class="activity-name">{{ sub.title }}</div>
+                            <div class="activity-meta">{{ sub.language }} · {{ sub.submitted_at }}</div>
+                        </div>
+                    </div>
+                    <div class="activity-right">
+                        <span class="badge b-{{ sub.difficulty|lower }}">{{ sub.difficulty }}</span>
+                        <span class="{{ 'verdict-ac' if sub.status == 'accepted' else 'verdict-wa' }}">
+                            {{ sub.verdict }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="activity-empty">
+                    No submissions yet.<br>Start solving! 🚀
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Progress + streak -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+                <div class="prog-header">
+                    <span class="card-title">Weekly Progress</span>
+                    <span class="prog-pct" id="prog-label">0 / 5</span>
+                </div>
+                <div class="prog-track">
+                    <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+                </div>
+                <div class="prog-stats">
+                    <div class="prog-stat">
+                        <div class="prog-stat-val" id="easy-count">0</div>
+                        <div class="prog-stat-lbl">Easy</div>
+                    </div>
+                    <div class="prog-stat">
+                        <div class="prog-stat-val" id="med-count">0</div>
+                        <div class="prog-stat-lbl">Medium</div>
+                    </div>
+                    <div class="prog-stat">
+                        <div class="prog-stat-val" id="hard-count">0</div>
+                        <div class="prog-stat-lbl">Hard</div>
+                    </div>
+                </div>
+                <div class="tags">
+                    <span class="tag">Arrays</span>
+                    <span class="tag">Strings</span>
+                    <span class="tag">Stack</span>
+                    <span class="tag">Trees</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:8px">This Week</div>
+                <div style="font-size:12px;color:#888;margin-bottom:6px">Daily activity</div>
+                <div class="streak-row" id="streak-dots"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Bottom row: today's challenge + quick links + tips ── -->
+    <div class="grid-bot">
+
+        <!-- Today's challenge -->
+        <div class="card">
+            <div class="card-title" style="margin-bottom:1rem">Today's Challenge</div>
+            <div class="challenge-card">
+                <div class="challenge-left">
+                    <div class="challenge-icon">💻</div>
+                    <div>
+                        <div class="challenge-tag">Daily</div>
+                        <div class="challenge-title">Pick your challenge</div>
+                        <div class="challenge-meta">Choose topic & difficulty on the Daily page</div>
+                    </div>
+                </div>
+                <a href="{{ url_for('daily') }}" class="btn-solve">Go &#8594;</a>
+            </div>
+        </div>
+
+        <!-- Quick links + tips side by side -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:1rem">Quick Links</div>
+                <div class="quick-links">
+                    <a href="{{ url_for('problems') }}" class="quick-link">
+                        <span class="quick-link-icon">📋</span>
+                        <div>
+                            <div class="quick-link-text">Problem List</div>
+                            <div class="quick-link-sub">Browse all problems</div>
+                        </div>
+                        <span class="quick-link-arrow">&#8594;</span>
+                    </a>
+                    <a href="{{ url_for('daily') }}" class="quick-link">
+                        <span class="quick-link-icon">⚡</span>
+                        <div>
+                            <div class="quick-link-text">Daily Challenge</div>
+                            <div class="quick-link-sub">Generate a timed test</div>
+                        </div>
+                        <span class="quick-link-arrow">&#8594;</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:.875rem">Tips</div>
+                <div class="tip-item">
+                    <div class="tip-dot"></div>
+                    <div class="tip-text">Solve at least one problem daily to maintain your streak.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-dot"></div>
+                    <div class="tip-text">Start with Easy problems in a new topic before moving to Hard.</div>
+                </div>
+                <div class="tip-item">
+                    <div class="tip-dot"></div>
+                    <div class="tip-text">Use the 60-min timed test to simulate real interview conditions.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ── Date chip ──
+const days   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const now    = new Date();
+document.getElementById('date-chip').textContent =
+    `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()} ${now.getFullYear()}`;
+
+// ── Progress bar ──
+const solved = {{ solved_count }};
+const goal   = 5;
+const pct    = Math.min((solved / goal) * 100, 100);
+document.getElementById('prog-fill').style.width = pct + '%';
+document.getElementById('prog-label').textContent = `${Math.min(solved, goal)} / ${goal}`;
+document.getElementById('weekly-val').textContent = Math.min(solved, goal);
+
+// ── Solved bump animation ──
+if(solved > 0){
+    const el = document.getElementById('solved-val');
+    el.classList.add('bump');
+    setTimeout(() => el.classList.remove('bump'), 600);
+}
+
+// ── Per-difficulty counts from recent submissions ──
+const subs = {{ recent_submissions | tojson }};
+let easy = 0, med = 0, hard = 0;
+subs.forEach(s => {
+    if(s.status === 'accepted'){
+        if(s.difficulty === 'Easy')   easy++;
+        else if(s.difficulty === 'Medium') med++;
+        else if(s.difficulty === 'Hard')   hard++;
+    }
+});
+document.getElementById('easy-count').textContent = easy;
+document.getElementById('med-count').textContent  = med;
+document.getElementById('hard-count').textContent = hard;
+
+// ── Week streak dots ──
+const dotEl  = document.getElementById('streak-dots');
+const dayIdx = now.getDay(); // 0=Sun
+const labels = ['S','M','T','W','T','F','S'];
+for(let i = 0; i < 7; i++){
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot' +
+        (i < dayIdx ? ' done' : '') +
+        (i === dayIdx ? ' today' : '');
+    dot.textContent = labels[i];
+    dotEl.appendChild(dot);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Daily Challenge</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;
+    min-height:100vh;
+}
+
+/* ── Top bar ── */
+.topbar{
+    display:flex;align-items:center;
+    justify-content:space-between;
+    padding:0 1.5rem;height:48px;
+    background:#fff;border-bottom:1px solid #e5e5e5;
+}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:#378ADD}
+.logo-img{height:24px}
+.nav{display:flex;gap:4px}
+.nav a{
+    font-size:13px;color:#555;text-decoration:none;
+    padding:4px 11px;border-radius:7px;border:1px solid transparent;
+}
+.nav a:hover{background:#f5f5f3;border-color:#e0e0e0;color:#111}
+.nav a.active{background:#f5f5f3;border-color:#e0e0e0;color:#111}
+
+/* ── Page ── */
+.page{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem}
+
+/* ── Page header ── */
+.page-header{
+    display:flex;align-items:flex-start;
+    justify-content:space-between;margin-bottom:2rem;
+}
+.page-header-left h1{font-size:22px;font-weight:600;color:#111;margin-bottom:4px}
+.page-header-left p{font-size:13px;color:#888}
+.date-chip{
+    font-size:12px;color:#888;background:#fff;
+    border:1px solid #e5e5e5;padding:5px 12px;
+    border-radius:8px;white-space:nowrap;
+}
+
+/* ── Mode tabs ── */
+.mode-tabs{
+    display:flex;gap:0;
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:10px;overflow:hidden;
+    margin-bottom:1.5rem;
+}
+.mode-tab{
+    flex:1;padding:12px;text-align:center;
+    cursor:pointer;font-size:13px;font-weight:500;
+    color:#888;border-right:1px solid #e5e5e5;
+    transition:all .15s;
+}
+.mode-tab:last-child{border-right:none}
+.mode-tab:hover{background:#f5f5f3;color:#111}
+.mode-tab.active{background:#185FA5;color:#fff;font-weight:600}
+.mode-tab .tab-icon{font-size:18px;display:block;margin-bottom:3px}
+.mode-tab .tab-label{display:block;font-size:13px}
+.mode-tab .tab-sub{display:block;font-size:11px;opacity:.75;margin-top:1px}
+
+/* ── Cards ── */
+.filter-card{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:12px;padding:1.25rem;margin-bottom:1.5rem;
+}
+.filter-card-title{
+    font-size:12px;font-weight:600;color:#888;
+    text-transform:uppercase;letter-spacing:.05em;margin-bottom:1rem;
+}
+.filter-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:1rem;margin-bottom:1.25rem;
+}
+.filter-group label{
+    display:block;font-size:12px;font-weight:600;
+    color:#555;margin-bottom:6px;
+}
+.filter-group select{
+    width:100%;padding:8px 10px;
+    border:1px solid #e0e0e0;border-radius:8px;
+    font-size:13px;color:#111;background:#fff;outline:none;
+    cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+}
+.filter-group select:focus{border-color:#378ADD}
+
+/* ── Timed test options ── */
+.test-options{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:12px;margin-bottom:1.25rem;
+}
+.test-option{
+    border:2px solid #e0e0e0;border-radius:10px;
+    padding:1.25rem;cursor:pointer;transition:all .15s;
+    text-align:center;position:relative;
+}
+.test-option:hover{border-color:#378ADD;background:#f0f7ff}
+.test-option.selected{border-color:#185FA5;background:#E6F1FB}
+.test-option .opt-icon{font-size:28px;margin-bottom:8px}
+.test-option .opt-title{
+    font-size:15px;font-weight:600;color:#111;margin-bottom:4px;
+}
+.test-option .opt-sub{font-size:12px;color:#888;line-height:1.5}
+.test-option .opt-badge{
+    display:inline-block;font-size:11px;padding:2px 8px;
+    border-radius:5px;font-weight:600;margin-top:6px;
+}
+.badge-easy{background:#EAF3DE;color:#3B6D11}
+.badge-hard{background:#FCEBEB;color:#A32D2D}
+.opt-check{
+    position:absolute;top:10px;right:10px;
+    width:20px;height:20px;border-radius:50%;
+    background:#185FA5;color:#fff;
+    display:none;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;
+}
+.test-option.selected .opt-check{display:flex}
+
+/* ── Buttons ── */
+.btn-primary{
+    width:100%;padding:10px;background:#185FA5;
+    color:#fff;border:none;border-radius:8px;
+    font-size:14px;font-weight:600;cursor:pointer;
+    transition:opacity .15s;display:flex;
+    align-items:center;justify-content:center;gap:7px;
+}
+.btn-primary:hover{opacity:.88}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.spinner{
+    width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;
+    animation:spin .6s linear infinite;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Challenge card ── */
+.challenge-card{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:12px;overflow:hidden;display:none;
+}
+.challenge-card.visible{display:block}
+.challenge-card-top{
+    padding:1.25rem 1.25rem .75rem;
+    border-bottom:1px solid #f0f0ee;
+}
+.challenge-meta{display:flex;align-items:center;gap:7px;margin-bottom:.75rem}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:5px;font-weight:500}
+.b-easy{background:#EAF3DE;color:#3B6D11}
+.b-medium{background:#FAEEDA;color:#854F0B}
+.b-hard{background:#FCEBEB;color:#A32D2D}
+.b-topic{background:#E6F1FB;color:#185FA5}
+.challenge-title{font-size:18px;font-weight:600;color:#111;margin-bottom:.25rem}
+.challenge-id{font-size:12px;color:#bbb}
+.challenge-body{padding:1.25rem}
+.sec-label{
+    font-size:11px;font-weight:600;color:#bbb;
+    text-transform:uppercase;letter-spacing:.06em;margin:14px 0 5px;
+}
+.sec-label:first-of-type{margin-top:0}
+.sec-text{font-size:13px;color:#222;line-height:1.7}
+.divider{height:1px;background:#f5f5f3;margin:12px 0}
+.constraints-box{
+    background:#fafaf8;border:1px solid #ececea;
+    border-radius:7px;padding:9px 11px;
+    font-size:12px;color:#555;line-height:1.6;font-family:monospace;
+}
+.challenge-footer{
+    padding:.875rem 1.25rem;background:#fafaf8;
+    border-top:1px solid #f0f0ee;
+    display:flex;align-items:center;justify-content:space-between;
+}
+.btn-solve{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:600;background:#185FA5;
+    color:#fff;border:none;padding:9px 20px;
+    border-radius:8px;cursor:pointer;text-decoration:none;
+    transition:opacity .15s;
+}
+.btn-solve:hover{opacity:.88}
+.btn-shuffle{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;color:#888;background:none;
+    border:1px solid #e0e0e0;padding:7px 14px;
+    border-radius:8px;cursor:pointer;transition:all .15s;
+}
+.btn-shuffle:hover{background:#f5f5f3;color:#111}
+
+/* ── Timed test active UI ── */
+.test-session{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:12px;overflow:hidden;display:none;
+}
+.test-session.visible{display:block}
+.test-session-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1rem 1.25rem;
+    background:#185FA5;color:#fff;
+}
+.test-session-title{font-size:15px;font-weight:600}
+.test-session-meta{font-size:12px;opacity:.85}
+.timer-wrap{
+    display:flex;align-items:center;gap:8px;
+}
+.timer{
+    font-size:22px;font-weight:700;font-family:monospace;
+    background:rgba(255,255,255,.15);padding:6px 14px;
+    border-radius:8px;letter-spacing:2px;
+}
+.timer.warning{background:rgba(243,139,168,.3);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.timer-label{font-size:11px;opacity:.75}
+.test-problems-grid{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:12px;padding:1.25rem;
+}
+.test-problem-card{
+    border:1px solid #e5e5e5;border-radius:10px;
+    overflow:hidden;
+}
+.test-problem-card.solved{border-color:#3B6D11;background:#fafff8}
+.test-prob-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 12px;background:#f8f8f6;
+    border-bottom:1px solid #e5e5e5;
+}
+.test-prob-num{font-size:12px;font-weight:600;color:#555}
+.test-prob-body{padding:12px}
+.test-prob-title{font-size:14px;font-weight:600;color:#111;margin-bottom:5px}
+.test-prob-meta{display:flex;gap:6px;margin-bottom:10px}
+.test-prob-stmt{font-size:12px;color:#555;line-height:1.6;margin-bottom:12px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.btn-solve-test{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:600;background:#185FA5;color:#fff;
+    border:none;padding:6px 14px;border-radius:7px;cursor:pointer;
+    text-decoration:none;transition:opacity .15s;width:100%;
+    justify-content:center;
+}
+.btn-solve-test:hover{opacity:.88}
+.btn-solve-test.solved-btn{background:#3B6D11}
+.test-footer{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:.875rem 1.25rem;
+    background:#fafaf8;border-top:1px solid #f0f0ee;
+}
+.test-progress{font-size:13px;color:#555}
+.test-progress strong{color:#111}
+.btn-end-test{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:600;color:#A32D2D;
+    background:#FCEBEB;border:1px solid #f7c1c1;
+    padding:6px 14px;border-radius:7px;cursor:pointer;
+    transition:all .15s;
+}
+.btn-end-test:hover{background:#A32D2D;color:#fff}
+
+/* ── Test result ── */
+.test-result{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:12px;padding:2rem;
+    text-align:center;display:none;
+}
+.test-result.visible{display:block}
+.result-icon{font-size:48px;margin-bottom:1rem}
+.result-title{font-size:20px;font-weight:600;color:#111;margin-bottom:6px}
+.result-sub{font-size:13px;color:#888;margin-bottom:1.5rem}
+.result-stats{
+    display:flex;justify-content:center;gap:1.5rem;
+    margin-bottom:1.5rem;
+}
+.result-stat{
+    background:#f5f5f3;border-radius:8px;padding:.75rem 1.5rem;text-align:center;
+}
+.result-stat-val{font-size:22px;font-weight:600;color:#111}
+.result-stat-lbl{font-size:11px;color:#888;margin-top:2px}
+.btn-retry{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:600;background:#185FA5;color:#fff;
+    border:none;padding:9px 20px;border-radius:8px;cursor:pointer;
+    transition:opacity .15s;
+}
+.btn-retry:hover{opacity:.88}
+
+/* ── State boxes ── */
+.state-box{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:12px;padding:3rem 1.5rem;
+    text-align:center;display:none;
+}
+.state-box.visible{display:block}
+.state-icon{font-size:32px;margin-bottom:.75rem}
+.state-title{font-size:15px;font-weight:600;color:#555;margin-bottom:5px}
+.state-sub{font-size:13px;color:#aaa}
+
+/* ── History ── */
+.history-section{margin-top:2rem}
+.history-title{
+    font-size:12px;font-weight:600;color:#888;
+    text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;
+}
+.history-strip{display:flex;gap:8px;flex-wrap:wrap}
+.history-chip{
+    font-size:12px;padding:5px 12px;background:#fff;
+    border:1px solid #e5e5e5;border-radius:20px;color:#555;
+    cursor:pointer;transition:all .15s;text-decoration:none;
+}
+.history-chip:hover{background:#185FA5;color:#fff;border-color:#185FA5}
+.chip-diff{font-size:10px;margin-left:5px;padding:1px 5px;border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="logo-dot"></div>
+        <img src="{{ url_for('static', filename='images/LOGO1.svg') }}" class="logo-img">
+        <nav class="nav">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('problems') }}">Problems</a>
+	    <a href="{{ url_for('statistics') }}">Statistics</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </div>
+</div>
+
+<div class="page">
+    <div class="page-header">
+        <div class="page-header-left">
+            <h1>&#9889; Daily Challenge</h1>
+            <p>Solve a problem or take a timed test</p>
+        </div>
+        <div class="date-chip" id="date-chip"></div>
+    </div>
+
+    <!-- Mode tabs -->
+    <div class="mode-tabs">
+        <div class="mode-tab active" onclick="switchMode('daily', this)">
+            <span class="tab-icon">&#127919;</span>
+            <span class="tab-label">Daily Challenge</span>
+            <span class="tab-sub">One problem, your pace</span>
+        </div>
+        <div class="mode-tab" onclick="switchMode('test60', this)">
+            <span class="tab-icon">&#9201;</span>
+            <span class="tab-label">60-Min Test</span>
+            <span class="tab-sub">2 problems · timed</span>
+        </div>
+        <div class="mode-tab" onclick="switchMode('test90', this)">
+            <span class="tab-icon">&#128336;</span>
+            <span class="tab-label">90-Min Test</span>
+            <span class="tab-sub">3 problems · timed</span>
+        </div>
+    </div>
+
+    <!-- ── Daily Challenge mode ── -->
+    <div id="mode-daily">
+        <div class="filter-card">
+            <div class="filter-card-title">&#9881; Filters</div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label>Topic</label>
+                    <select id="filter-topic">
+                        <option value="">Any topic</option>
+                        <option value="Array">Array</option>
+                        <option value="String">String</option>
+                        <option value="Stack">Stack</option>
+                        <option value="Tree">Tree</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Difficulty</label>
+                    <select id="filter-diff">
+                        <option value="">Any difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-primary" id="btn-generate" onclick="generateChallenge()">
+                <div class="spinner" id="spinner"></div>
+                <span id="btn-label">&#9654; Generate Challenge</span>
+            </button>
+        </div>
+
+        <div class="challenge-card" id="challenge-card">
+            <div class="challenge-card-top">
+                <div class="challenge-meta">
+                    <span class="badge b-topic" id="c-topic"></span>
+                    <span class="badge" id="c-diff"></span>
+                </div>
+                <div class="challenge-title" id="c-title"></div>
+                <div class="challenge-id" id="c-id"></div>
+            </div>
+            <div class="challenge-body">
+                <div class="sec-label">Problem Statement</div>
+                <p class="sec-text" id="c-stmt"></p>
+                <div class="divider"></div>
+                <div class="sec-label">Input Format</div>
+                <p class="sec-text" id="c-input"></p>
+                <div class="divider"></div>
+                <div class="sec-label">Output Format</div>
+                <p class="sec-text" id="c-output"></p>
+                <div class="divider"></div>
+                <div class="sec-label">Constraints</div>
+                <div class="constraints-box" id="c-constraints"></div>
+            </div>
+            <div class="challenge-footer">
+                <button class="btn-shuffle" onclick="generateChallenge()">&#8635; Shuffle</button>
+                <a class="btn-solve" id="c-solve-link" href="#">Solve this problem &#8594;</a>
+            </div>
+        </div>
+
+        <div class="state-box" id="state-empty">
+            <div class="state-icon">&#128269;</div>
+            <div class="state-title">No problems found</div>
+            <div class="state-sub">Try a different topic or difficulty level.</div>
+        </div>
+        <div class="state-box" id="state-error">
+            <div class="state-icon">&#9888;</div>
+            <div class="state-title">Something went wrong</div>
+            <div class="state-sub" id="state-error-msg">Could not fetch a challenge.</div>
+        </div>
+    </div>
+
+    <!-- ── Timed test mode ── -->
+    <div id="mode-test" style="display:none">
+        <!-- Test config -->
+        <div class="filter-card" id="test-config">
+            <div class="filter-card-title" id="test-config-title">&#9881; Test Settings</div>
+            <div class="test-options" id="test-options">
+                <!-- Populated by JS -->
+            </div>
+            <div class="filter-grid" style="margin-bottom:1.25rem">
+                <div class="filter-group">
+                    <label>Topic</label>
+                    <select id="test-topic">
+                        <option value="">Any topic</option>
+                        <option value="Array">Array</option>
+                        <option value="String">String</option>
+                        <option value="Stack">Stack</option>
+                        <option value="Tree">Tree</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Difficulty</label>
+                    <select id="test-diff">
+                        <option value="">Any difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-primary" id="btn-start-test" onclick="startTest()">
+                <div class="spinner" id="test-spinner"></div>
+                <span id="test-btn-label">&#9654; Start Test</span>
+            </button>
+        </div>
+
+        <!-- Active test session -->
+        <div class="test-session" id="test-session">
+            <div class="test-session-header">
+                <div>
+                    <div class="test-session-title" id="session-title">60-Minute Test</div>
+                    <div class="test-session-meta" id="session-meta">Solve all problems before time runs out</div>
+                </div>
+                <div class="timer-wrap">
+                    <div>
+                        <div class="timer-label" style="text-align:center">Time left</div>
+                        <div class="timer" id="timer">60:00</div>
+                    </div>
+                </div>
+            </div>
+            <div class="test-problems-grid" id="test-problems-grid">
+                <!-- Populated by JS -->
+            </div>
+            <div class="test-footer">
+                <div class="test-progress">
+                    Solved: <strong id="solved-progress">0</strong> /
+                    <strong id="total-progress">2</strong>
+                </div>
+                <button class="btn-end-test" onclick="confirmEndTest()">&#9632; End Test</button>
+            </div>
+        </div>
+
+        <!-- Test result -->
+        <div class="test-result" id="test-result">
+            <div class="result-icon" id="result-icon">&#127942;</div>
+            <div class="result-title" id="result-title">Test Complete!</div>
+            <div class="result-sub" id="result-sub">Here's how you did</div>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-val" id="res-solved">0</div>
+                    <div class="result-stat-lbl">Problems Solved</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-val" id="res-time">00:00</div>
+                    <div class="result-stat-lbl">Time Used</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-val" id="res-total">2</div>
+                    <div class="result-stat-lbl">Total Problems</div>
+                </div>
+            </div>
+            <button class="btn-retry" onclick="resetTest()">&#8635; Try Again</button>
+        </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-section" id="history-section" style="display:none">
+        <div class="history-title">&#128336; Recent challenges</div>
+        <div class="history-strip" id="history-strip"></div>
+    </div>
+</div>
+
+<script>
+/* ── State ── */
+let currentMode  = 'daily';
+let testMode     = null;   // 'test60' or 'test90'
+let timerInterval= null;
+let timeLeft     = 0;
+let timeUsed     = 0;
+let testProblems = [];
+let solvedInTest = new Set();
+
+const TEST_CONFIG = {
+    test60: { label:'60-Minute Test', minutes:60, count:2 },
+    test90: { label:'90-Minute Test', minutes:90, count:3 },
+};
+
+/* ── Date chip ── */
+const days   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const now    = new Date();
+document.getElementById('date-chip').textContent =
+    `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()} ${now.getFullYear()}`;
+
+/* ── Mode switching ── */
+function switchMode(mode, el) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+
+    document.getElementById('mode-daily').style.display = 'none';
+    document.getElementById('mode-test').style.display  = 'none';
+
+    if (mode === 'daily') {
+        document.getElementById('mode-daily').style.display = '';
+    } else {
+        testMode = mode;
+        document.getElementById('mode-test').style.display = '';
+        renderTestOptions();
+        showTestConfig();
+    }
+}
+
+/* ── Render test option cards ── */
+function renderTestOptions() {
+    const cfg = TEST_CONFIG[testMode];
+    document.getElementById('test-config-title').textContent = '\u2699\uFE0F ' + cfg.label + ' Settings';
+    document.getElementById('session-title').textContent     = cfg.label;
+    document.getElementById('session-meta').textContent      =
+        `Solve ${cfg.count} problems in ${cfg.minutes} minutes`;
+    document.getElementById('total-progress').textContent    = cfg.count;
+    document.getElementById('res-total').textContent         = cfg.count;
+}
+
+function showTestConfig() {
+    document.getElementById('test-config').style.display   = '';
+    document.getElementById('test-session').classList.remove('visible');
+    document.getElementById('test-result').classList.remove('visible');
+}
+
+/* ── Difficulty helpers ── */
+function diffClass(d) {
+    return {Easy:'b-easy', Medium:'b-medium', Hard:'b-hard'}[d] || '';
+}
+function badgeClass(d) {
+    return {Easy:'badge-easy', Medium:'', Hard:'badge-hard'}[d] || '';
+}
+
+/* ── History ── */
+let history = JSON.parse(sessionStorage.getItem('dc_history') || '[]');
+
+function saveHistory(p) {
+    history = [p, ...history.filter(x => x.id !== p.id)].slice(0, 6);
+    sessionStorage.setItem('dc_history', JSON.stringify(history));
+    renderHistory();
+}
+function renderHistory() {
+    if (!history.length) {
+        document.getElementById('history-section').style.display = 'none'; return;
+    }
+    document.getElementById('history-section').style.display = '';
+    document.getElementById('history-strip').innerHTML = history.map(p => `
+        <a class="history-chip" href="/problem/${p.id}">
+            ${escHtml(p.title)}
+            <span class="chip-diff badge ${diffClass(p.difficulty)}">${p.difficulty}</span>
+        </a>`).join('');
+}
+
+/* ── Daily challenge ── */
+function generateChallenge() {
+    const topic = document.getElementById('filter-topic').value;
+    const diff  = document.getElementById('filter-diff').value;
+
+    setBtnLoading('btn-generate','spinner','btn-label',true,'Finding a problem...');
+    hideAllStates();
+
+    const params = new URLSearchParams();
+    if (topic) params.append('topic', topic);
+    if (diff)  params.append('difficulty', diff);
+
+    fetch(`/daily/generate?${params}`)
+    .then(r => r.json())
+    .then(data => {
+        setBtnLoading('btn-generate','spinner','btn-label',false,'&#8635; Generate Another');
+        if (data.error === 'no_results') {
+            document.getElementById('state-empty').classList.add('visible'); return;
+        }
+        if (data.error) {
+            document.getElementById('state-error-msg').textContent = data.message || 'Error';
+            document.getElementById('state-error').classList.add('visible'); return;
+        }
+        renderChallenge(data);
+        saveHistory(data);
+    })
+    .catch(() => {
+        setBtnLoading('btn-generate','spinner','btn-label',false,'&#9654; Generate Challenge');
+        document.getElementById('state-error').classList.add('visible');
+    });
+}
+
+function renderChallenge(p) {
+    document.getElementById('c-topic').textContent       = p.topic;
+    document.getElementById('c-diff').textContent        = p.difficulty;
+    document.getElementById('c-diff').className          = `badge ${diffClass(p.difficulty)}`;
+    document.getElementById('c-title').textContent       = p.title;
+    document.getElementById('c-id').textContent          = `Problem #${p.id}`;
+    document.getElementById('c-stmt').textContent        = p.problem_statement;
+    document.getElementById('c-input').textContent       = p.input_format;
+    document.getElementById('c-output').textContent      = p.output_format;
+    document.getElementById('c-constraints').textContent = p.constraints;
+    document.getElementById('c-solve-link').href         = `/problem/${p.id}`;
+    document.getElementById('challenge-card').classList.add('visible');
+}
+
+function hideAllStates() {
+    document.getElementById('challenge-card').classList.remove('visible');
+    document.getElementById('state-empty').classList.remove('visible');
+    document.getElementById('state-error').classList.remove('visible');
+}
+
+/* ── Timed test ── */
+function startTest(){
+    const topic = document.getElementById('test-topic').value;
+    const diff  = document.getElementById('test-diff').value;
+    const cfg   = TEST_CONFIG[testMode];
+
+    setBtnLoading('btn-start-test','test-spinner','test-btn-label',true,'Setting up test...');
+
+    fetch('/test/start', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+            topic, difficulty: diff,
+            count:   cfg.count,
+            minutes: cfg.minutes,
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        setBtnLoading('btn-start-test','test-spinner','test-btn-label',false,'&#9654; Start Test');
+        if(data.error){
+            alert(data.error); return;
+        }
+        // Open in new tab
+        window.open(data.redirect, '_blank');
+    })
+    .catch(() => {
+        setBtnLoading('btn-start-test','test-spinner','test-btn-label',false,'&#9654; Start Test');
+        alert('Error starting test. Please try again.');
+    });
+}
+function renderTestSession() {
+    const grid = document.getElementById('test-problems-grid');
+    grid.innerHTML = testProblems.map((p, i) => `
+        <div class="test-problem-card ${solvedInTest.has(p.id) ? 'solved' : ''}" id="test-card-${p.id}">
+            <div class="test-prob-header">
+                <span class="test-prob-num">Problem ${i + 1}</span>
+                <span class="badge ${diffClass(p.difficulty)}">${p.difficulty}</span>
+            </div>
+            <div class="test-prob-body">
+                <div class="test-prob-title">${escHtml(p.title)}</div>
+                <div class="test-prob-meta">
+                    <span class="badge b-topic">${escHtml(p.topic)}</span>
+                    ${solvedInTest.has(p.id) ? '<span class="badge b-easy">&#10003; Solved</span>' : ''}
+                </div>
+                <div class="test-prob-stmt">${escHtml(p.problem_statement)}</div>
+                <a href="/problem/${p.id}" target="_blank"
+                   class="btn-solve-test ${solvedInTest.has(p.id) ? 'solved-btn' : ''}"
+                   onclick="markOpened(${p.id})">
+                    ${solvedInTest.has(p.id) ? '&#10003; Solved' : '&#9654; Solve Problem'}
+                </a>
+            </div>
+        </div>`).join('');
+
+    document.getElementById('solved-progress').textContent = solvedInTest.size;
+}
+
+function markOpened(id) {
+    // Poll submissions to check if solved — check every 5s while test is running
+    const check = setInterval(() => {
+        fetch(`/check_solved/${id}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.solved && !solvedInTest.has(id)) {
+                solvedInTest.add(id);
+                renderTestSession();
+                if (solvedInTest.size === testProblems.length) {
+                    clearInterval(check);
+                    endTest(true);
+                }
+            }
+        })
+        .catch(() => {});
+    }, 5000);
+
+    // Stop polling when test ends
+    window._pollIntervals = window._pollIntervals || [];
+    window._pollIntervals.push(check);
+}
+
+/* ── Timer ── */
+function startTimer(seconds) {
+    clearInterval(timerInterval);
+    timeLeft  = seconds;
+    timeUsed  = 0;
+
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timeUsed++;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            endTest(false);
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const m   = Math.floor(timeLeft / 60);
+    const s   = timeLeft % 60;
+    const el  = document.getElementById('timer');
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.classList.toggle('warning', timeLeft <= 300);  // red pulse under 5 min
+}
+
+function confirmEndTest() {
+    if (confirm('Are you sure you want to end the test early?')) endTest(false);
+}
+
+function endTest(allSolved) {
+    clearInterval(timerInterval);
+    (window._pollIntervals || []).forEach(clearInterval);
+    window._pollIntervals = [];
+
+    const cfg   = TEST_CONFIG[testMode];
+    const total = cfg.count;
+    const solved= solvedInTest.size;
+
+    // Time used
+    const used  = cfg.minutes * 60 - timeLeft + timeUsed;
+    const um    = Math.floor(Math.min(used, cfg.minutes * 60) / 60);
+    const us    = Math.min(used, cfg.minutes * 60) % 60;
+
+    document.getElementById('res-solved').textContent = solved;
+    document.getElementById('res-total').textContent  = total;
+    document.getElementById('res-time').textContent   =
+        `${String(um).padStart(2,'0')}:${String(us).padStart(2,'0')}`;
+
+    const perfect = solved === total;
+    document.getElementById('result-icon').textContent  = perfect ? '🏆' : solved > 0 ? '⭐' : '💪';
+    document.getElementById('result-title').textContent =
+        perfect ? 'Perfect Score!' : solved > 0 ? 'Good Effort!' : 'Keep Practising!';
+    document.getElementById('result-sub').textContent   =
+        perfect
+            ? `You solved all ${total} problems!`
+            : `You solved ${solved} of ${total} problems in ${um}m ${us}s`;
+
+    document.getElementById('test-session').classList.remove('visible');
+    document.getElementById('test-result').classList.add('visible');
+}
+
+function resetTest() {
+    testProblems = [];
+    solvedInTest = new Set();
+    clearInterval(timerInterval);
+    document.getElementById('timer').textContent     = '00:00';
+    document.getElementById('timer').classList.remove('warning');
+    document.getElementById('test-result').classList.remove('visible');
+    document.getElementById('test-config').style.display = '';
+}
+
+/* ── Helpers ── */
+function setBtnLoading(btnId, spinnerId, labelId, loading, label) {
+    document.getElementById(btnId).disabled                = loading;
+    document.getElementById(spinnerId).style.display       = loading ? 'block' : 'none';
+    document.getElementById(labelId).innerHTML             = label;
+}
+
+function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+renderHistory();
+</script>
+</body>
+</html>

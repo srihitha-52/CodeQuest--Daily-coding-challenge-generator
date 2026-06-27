@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Statistics</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;min-height:100vh;
+}
+
+/* ── Top bar ── */
+.topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 2rem;height:52px;background:#fff;
+    border-bottom:1px solid #e5e5e5;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:#378ADD}
+.nav{display:flex;gap:6px;align-items:center}
+.nav a{
+    font-size:13px;color:#666;text-decoration:none;
+    padding:6px 14px;border-radius:8px;border:1px solid transparent;transition:all .15s;
+}
+.nav a:hover,.nav a.active{background:#f5f5f3;border-color:#e0e0e0;color:#111}
+.nav-daily{
+    font-size:13px;font-weight:600;background:#185FA5;
+    color:#fff !important;padding:6px 16px;border-radius:8px;
+    text-decoration:none;transition:opacity .15s;
+}
+.nav-daily:hover{opacity:.88}
+
+/* ── Page ── */
+.page{max-width:1100px;margin:0 auto;padding:2.5rem 2rem}
+
+/* ── Header ── */
+.page-header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:2rem;
+}
+.page-header h1{font-size:26px;font-weight:600;color:#111;margin-bottom:4px}
+.page-header p{font-size:13px;color:#888}
+.badge-count-chip{
+    display:flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:10px;padding:8px 16px;
+}
+.badge-count-chip .num{font-size:22px;font-weight:700;color:#185FA5}
+.badge-count-chip .lbl{font-size:12px;color:#888}
+
+/* ── Grid ── */
+.grid-top{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
+.grid-mid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-bottom:14px}
+.grid-bot{display:grid;grid-template-columns:1fr;gap:14px}
+
+/* ── Cards ── */
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:1.5rem}
+.card-title{font-size:15px;font-weight:600;color:#111;margin-bottom:1.25rem}
+
+/* ── Stat cards ── */
+.stat-card{
+    background:#fff;border:1px solid #e5e5e5;
+    border-radius:14px;padding:1.25rem 1.5rem;
+}
+.stat-label{font-size:12px;color:#888;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.stat-val{font-size:34px;font-weight:700;color:#111;line-height:1;margin-bottom:4px}
+.stat-sub{font-size:12px;color:#bbb}
+
+/* ── Difficulty bars ── */
+.diff-row{margin-bottom:16px}
+.diff-row:last-child{margin-bottom:0}
+.diff-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.diff-label{font-size:13px;font-weight:600}
+.diff-label.easy{color:#3B6D11}
+.diff-label.medium{color:#854F0B}
+.diff-label.hard{color:#A32D2D}
+.diff-count{font-size:12px;color:#888}
+.diff-track{height:10px;background:#f0f0ee;border-radius:5px;overflow:hidden}
+.diff-fill{height:100%;border-radius:5px;transition:width 1.2s ease}
+.fill-easy{background:#639922}
+.fill-medium{background:#EF9F27}
+.fill-hard{background:#E24B4A}
+
+/* ── Topic section ── */
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.topic-card{
+    border:1px solid #e5e5e5;border-radius:10px;
+    padding:1rem 1.25rem;
+}
+.topic-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.topic-name{font-size:13px;font-weight:600;color:#111;display:flex;align-items:center;gap:7px}
+.topic-icon{font-size:18px}
+.topic-pct{font-size:12px;font-weight:600;color:#185FA5}
+.topic-track{height:7px;background:#f0f0ee;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.topic-fill{height:100%;border-radius:4px;background:#378ADD;transition:width 1.2s ease}
+.topic-count{font-size:11px;color:#aaa}
+
+/* ── Submission stats ── */
+.sub-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.25rem}
+.sub-stat{
+    background:#f8f8f6;border-radius:10px;
+    padding:1rem;text-align:center;
+}
+.sub-stat-val{font-size:24px;font-weight:700;color:#111;margin-bottom:3px}
+.sub-stat-lbl{font-size:11px;color:#888}
+.accuracy-bar-wrap{margin-top:.5rem}
+.accuracy-label{
+    display:flex;justify-content:space-between;
+    font-size:12px;color:#888;margin-bottom:5px;
+}
+.accuracy-track{height:8px;background:#f0f0ee;border-radius:4px;overflow:hidden}
+.accuracy-fill{height:100%;border-radius:4px;background:#185FA5;transition:width 1.2s ease}
+
+/* ── Badges ── */
+.badges-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(160px,1fr));
+    gap:12px;
+}
+.badge-card{
+    border:1px solid #e5e5e5;border-radius:12px;
+    padding:1.25rem 1rem;text-align:center;
+    transition:all .2s;position:relative;overflow:hidden;
+}
+.badge-card.unlocked{
+    border-color:#378ADD;background:#f0f7ff;
+}
+.badge-card.locked{
+    background:#fafaf8;opacity:.65;
+    filter:grayscale(60%);
+}
+.badge-card.unlocked:hover{
+    transform:translateY(-2px);
+    box-shadow:0 4px 16px rgba(55,138,221,.15);
+}
+.badge-icon{font-size:34px;margin-bottom:8px;display:block}
+.badge-name{font-size:13px;font-weight:600;color:#111;margin-bottom:4px}
+.badge-desc{font-size:11px;color:#888;line-height:1.4}
+.badge-status{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:10px;font-weight:600;padding:2px 8px;
+    border-radius:5px;margin-top:8px;
+}
+.status-unlocked{background:#EAF3DE;color:#3B6D11}
+.status-locked{background:#f0f0ee;color:#aaa}
+.unlocked-shine{
+    position:absolute;top:0;right:0;
+    width:40px;height:40px;
+    background:linear-gradient(135deg,rgba(55,138,221,.2),transparent);
+}
+
+/* ── Section divider ── */
+.section-divider{
+    display:flex;align-items:center;gap:12px;margin-bottom:1rem;
+}
+.section-divider h2{font-size:16px;font-weight:600;color:#111;white-space:nowrap}
+.section-divider-line{flex:1;height:1px;background:#e5e5e5}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo">
+        <div class="logo-dot"></div>
+        <img src="{{ url_for('static', filename='images/LOGO1.svg') }}" height="28">
+    </div>
+    <nav class="nav">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('problems') }}">Problems</a>
+        <a href="{{ url_for('statistics') }}" class="active">Statistics</a>
+	<a href="{{ url_for('daily') }}" class="nav-daily">&#9889; Daily Challenge</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+</div>
+
+<div class="page">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1>📊 Your Statistics</h1>
+            <p>Track your progress across topics, difficulty, and time</p>
+        </div>
+        <div class="badge-count-chip">
+            <span class="num">{{ unlocked_count }}</span>
+            <div>
+                <div class="lbl">Badges earned</div>
+                <div class="lbl">out of {{ badges|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Top stat cards ── -->
+    <div class="grid-top">
+        <div class="stat-card">
+            <div class="stat-label">✓ Total Solved</div>
+            <div class="stat-val">{{ total_solved }}</div>
+            <div class="stat-sub">unique problems</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">📬 Submissions</div>
+            <div class="stat-val">{{ total_submissions }}</div>
+            <div class="stat-sub">{{ accepted_submissions }} accepted</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🎯 Accuracy</div>
+            <div class="stat-val">{{ accuracy }}%</div>
+            <div class="stat-sub">acceptance rate</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🔥 Best Streak</div>
+            <div class="stat-val">{{ max_streak }}</div>
+            <div class="stat-sub">days (current: {{ streak }})</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">🏟️ Contests</div>
+            <div class="stat-val">{{ contests_participated }}</div>
+            <div class="stat-sub">timed tests taken</div>
+        </div>
+    </div>
+
+    <!-- ── Mid: difficulty + topics ── -->
+    <div class="grid-mid">
+
+        <!-- Difficulty breakdown -->
+        <div class="card">
+            <div class="card-title">Difficulty Breakdown</div>
+
+            <div class="diff-row">
+                <div class="diff-header">
+                    <span class="diff-label easy">Easy</span>
+                    <span class="diff-count">{{ easy_solved }} / {{ easy_total }}</span>
+                </div>
+                <div class="diff-track">
+                    <div class="diff-fill fill-easy"
+                        style="width:{{ ((easy_solved/easy_total)*100)|round if easy_total else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div class="diff-row">
+                <div class="diff-header">
+                    <span class="diff-label medium">Medium</span>
+                    <span class="diff-count">{{ medium_solved }} / {{ medium_total }}</span>
+                </div>
+                <div class="diff-track">
+                    <div class="diff-fill fill-medium"
+                        style="width:{{ ((medium_solved/medium_total)*100)|round if medium_total else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div class="diff-row">
+                <div class="diff-header">
+                    <span class="diff-label hard">Hard</span>
+                    <span class="diff-count">{{ hard_solved }} / {{ hard_total }}</span>
+                </div>
+                <div class="diff-track">
+                    <div class="diff-fill fill-hard"
+                        style="width:{{ ((hard_solved/hard_total)*100)|round if hard_total else 0 }}%">
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:1.5rem">
+                <div class="card-title" style="margin-bottom:1rem">Submission Accuracy</div>
+                <div class="sub-stats">
+                    <div class="sub-stat">
+                        <div class="sub-stat-val" style="color:#3B6D11">{{ accepted_submissions }}</div>
+                        <div class="sub-stat-lbl">Accepted</div>
+                    </div>
+                    <div class="sub-stat">
+                        <div class="sub-stat-val" style="color:#A32D2D">
+                            {{ total_submissions - accepted_submissions }}
+                        </div>
+                        <div class="sub-stat-lbl">Rejected</div>
+                    </div>
+                    <div class="sub-stat">
+                        <div class="sub-stat-val" style="color:#185FA5">{{ accuracy }}%</div>
+                        <div class="sub-stat-lbl">Accuracy</div>
+                    </div>
+                </div>
+                <div class="accuracy-bar-wrap">
+                    <div class="accuracy-label">
+                        <span>Acceptance rate</span>
+                        <span>{{ accuracy }}%</span>
+                    </div>
+                    <div class="accuracy-track">
+                        <div class="accuracy-fill" style="width:{{ accuracy }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Topic breakdown -->
+        <div class="card">
+            <div class="card-title">Topic Breakdown</div>
+            <div class="topic-grid">
+                {% set topic_icons = {
+                    'Array':  '📊',
+                    'String': '🔤',
+                    'Stack':  '📚',
+                    'Tree':   '🌲'
+                } %}
+                {% for t in topics %}
+                <div class="topic-card">
+                    <div class="topic-header">
+                        <div class="topic-name">
+                            <span class="topic-icon">{{ topic_icons.get(t.name, '💡') }}</span>
+                            {{ t.name }}
+                        </div>
+                        <span class="topic-pct">{{ t.percent }}%</span>
+                    </div>
+                    <div class="topic-track">
+                        <div class="topic-fill" style="width:{{ t.percent }}%"></div>
+                    </div>
+                    <div class="topic-count">{{ t.solved }} / {{ t.total }} solved</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Badges ── -->
+    <div class="section-divider">
+        <h2>🏅 Badges</h2>
+        <div class="section-divider-line"></div>
+        <span style="font-size:12px;color:#888;white-space:nowrap">
+            {{ unlocked_count }} / {{ badges|length }} earned
+        </span>
+    </div>
+
+    <div class="badges-grid">
+        {% for b in badges %}
+        <div class="badge-card {{ 'unlocked' if b.unlocked else 'locked' }}">
+            {% if b.unlocked %}<div class="unlocked-shine"></div>{% endif %}
+            <span class="badge-icon">{{ b.icon }}</span>
+            <div class="badge-name">{{ b.name }}</div>
+            <div class="badge-desc">{{ b.desc }}</div>
+            <div class="badge-status {{ 'status-unlocked' if b.unlocked else 'status-locked' }}">
+                {{ '✓ Unlocked' if b.unlocked else '🔒 Locked' }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+</body>
+</html>

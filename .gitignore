@@ -1,0 +1,98 @@
+# -----------------------------
+# Python
+# -----------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+.venv/
+venv/
+env/
+ENV/
+
+# Environment Variables
+.env
+.env.*
+
+# Flask
+instance/
+.webassets-cache/
+
+# -----------------------------
+# IDEs
+# -----------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -----------------------------
+# Operating System Files
+# -----------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# -----------------------------
+# Logs
+# -----------------------------
+*.log
+logs/
+
+# -----------------------------
+# Database
+# -----------------------------
+*.db
+*.sqlite
+*.sqlite3
+
+# Ignore MySQL dump files
+*.sql
+
+# -----------------------------
+# Test & Coverage
+# -----------------------------
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# -----------------------------
+# Build Files
+# -----------------------------
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# -----------------------------
+# Jupyter
+# -----------------------------
+.ipynb_checkpoints/
+
+# -----------------------------
+# Cache
+# -----------------------------
+.cache/
+*.cache
+
+# -----------------------------
+# Secrets
+# -----------------------------
+config.py
+secret_key.py
+
+# -----------------------------
+# Temporary Files
+# -----------------------------
+*.tmp
+*.temp
+
+# -----------------------------
+# Uploaded Files (if any)
+# -----------------------------
+uploads/
+media/

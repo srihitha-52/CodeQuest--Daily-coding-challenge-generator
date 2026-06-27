@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1rem;
+}
+.card{
+    background:#fff;
+    border:1px solid #e5e5e5;
+    border-radius:16px;
+    padding:2.5rem 2rem;
+    width:100%;
+    max-width:380px;
+}
+.logo-wrap{text-align:center;margin-bottom:1.75rem}
+.divider{height:1px;background:#f0f0ee;margin:1.5rem 0}
+.side-tag{
+    display:inline-block;font-size:11px;
+    background:#EAF3DE;color:#3B6D11;
+    padding:2px 8px;border-radius:5px;
+    font-weight:500;margin-bottom:6px;
+}
+.card-title{font-size:18px;font-weight:600;color:#111;margin-bottom:4px}
+.card-sub{font-size:13px;color:#888;margin-bottom:1.5rem}
+.field{margin-bottom:12px}
+.field label{
+    display:block;font-size:12px;
+    font-weight:600;color:#555;
+    margin-bottom:5px;letter-spacing:.03em;
+}
+.field input{
+    width:100%;padding:10px 12px;
+    border:1px solid #e0e0e0;
+    border-radius:8px;font-size:14px;
+    color:#111;background:#fff;outline:none;
+    transition:border-color .15s;
+}
+.field input:focus{border-color:#378ADD}
+.field input::placeholder{color:#bbb}
+.field input.error-input{border-color:#E24B4A}
+.hint{font-size:11px;color:#aaa;margin-top:4px}
+.strength-bar{
+    height:3px;border-radius:2px;
+    background:#f0f0ee;margin-top:6px;overflow:hidden;
+}
+.strength-fill{
+    height:100%;border-radius:2px;
+    width:0;transition:width .3s,background .3s;
+}
+.strength-label{font-size:11px;color:#aaa;margin-top:3px}
+.btn-register{
+    width:100%;padding:11px;
+    background:#185FA5;color:#fff;
+    border:none;border-radius:8px;
+    font-size:14px;font-weight:600;
+    cursor:pointer;margin-top:4px;
+    transition:opacity .15s;
+}
+.btn-register:hover{opacity:.88}
+.footer-text{
+    text-align:center;font-size:13px;
+    color:#888;margin-top:1.25rem;
+}
+.footer-text a{color:#185FA5;text-decoration:none;font-weight:500}
+.footer-text a:hover{text-decoration:underline}
+.error-msg{
+    background:#FCEBEB;color:#A32D2D;
+    border:1px solid #f7c1c1;border-radius:8px;
+    font-size:13px;padding:9px 12px;margin-bottom:12px;
+    display:none;align-items:center;gap:7px;
+}
+.error-msg.show{display:flex}
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="logo-wrap">
+        <img src="{{ url_for('static', filename='images/LOGO1.svg') }}" width="160">
+    </div>
+    <div class="divider"></div>
+    <span class="side-tag">Get started free</span>
+    <div class="card-title">Create your account</div>
+    <div class="card-sub">Join thousands of coders solving daily challenges</div>
+
+    <div class="error-msg" id="err-msg">&#9888; <span id="err-text"></span></div>
+
+    <form method="POST" action="/register" id="reg-form">
+        <div class="field">
+            <label>Username</label>
+            <input type="text" name="username" id="username"
+                placeholder="Choose a username" autocomplete="username">
+            <div class="hint">Letters, numbers, and underscores only</div>
+        </div>
+        <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" id="email"
+                placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" id="password"
+                placeholder="Create a password" autocomplete="new-password"
+                oninput="checkStrength(this.value)">
+            <div class="strength-bar">
+                <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <div class="strength-label" id="strength-label">Enter a password</div>
+        </div>
+        <div class="field">
+            <label>Confirm password</label>
+            <input type="password" name="confirm_password" id="confirm"
+                placeholder="Repeat your password" autocomplete="new-password">
+        </div>
+        <button class="btn-register" type="submit">Create account &#8594;</button>
+    </form>
+
+    <p class="footer-text">
+        Already have an account? <a href="/login">Sign in</a>
+    </p>
+</div>
+
+<script>
+function checkStrength(val){
+    const fill = document.getElementById('strength-fill');
+    const label = document.getElementById('strength-label');
+    let score = 0;
+    if(val.length >= 8) score++;
+    if(/[A-Z]/.test(val)) score++;
+    if(/[0-9]/.test(val)) score++;
+    if(/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+        {w:'0%', bg:'#f0f0ee', txt:'Enter a password'},
+        {w:'25%', bg:'#E24B4A', txt:'Weak'},
+        {w:'50%', bg:'#EF9F27', txt:'Fair'},
+        {w:'75%', bg:'#378ADD', txt:'Good'},
+        {w:'100%', bg:'#639922', txt:'Strong'},
+    ];
+    const l = val.length === 0 ? levels[0] : levels[score];
+    fill.style.width = l.w;
+    fill.style.background = l.bg;
+    label.textContent = l.txt;
+    label.style.color = l.bg;
+}
+
+document.getElementById('reg-form').addEventListener('submit', function(e){
+    const pw = document.getElementById('password').value;
+    const cf = document.getElementById('confirm').value;
+    const err = document.getElementById('err-msg');
+    const errTxt = document.getElementById('err-text');
+
+    if(pw !== cf){
+        e.preventDefault();
+        errTxt.textContent = 'Passwords do not match.';
+        err.classList.add('show');
+        document.getElementById('confirm').classList.add('error-input');
+        return;
+    }
+    if(pw.length < 6){
+        e.preventDefault();
+        errTxt.textContent = 'Password must be at least 6 characters.';
+        err.classList.add('show');
+        document.getElementById('password').classList.add('error-input');
+        return;
+    }
+    err.classList.remove('show');
+});
+</script>
+</body>
+</html>

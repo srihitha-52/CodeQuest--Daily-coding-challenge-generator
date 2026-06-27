@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:1rem;
+}
+.card{
+    background:#fff;
+    border:1px solid #e5e5e5;
+    border-radius:16px;
+    padding:2.5rem 2rem;
+    width:100%;
+    max-width:380px;
+}
+.logo-wrap{text-align:center;margin-bottom:1.75rem}
+.divider{height:1px;background:#f0f0ee;margin:1.5rem 0}
+.card-title{font-size:18px;font-weight:600;color:#111;margin-bottom:4px}
+.card-sub{font-size:13px;color:#888;margin-bottom:1.5rem}
+.field{margin-bottom:12px}
+.field label{
+    display:block;font-size:12px;
+    font-weight:600;color:#555;
+    margin-bottom:5px;letter-spacing:.03em;
+}
+.field input{
+    width:100%;padding:10px 12px;
+    border:1px solid #e0e0e0;
+    border-radius:8px;font-size:14px;
+    color:#111;background:#fff;outline:none;
+    transition:border-color .15s;
+}
+.field input:focus{border-color:#378ADD}
+.field input::placeholder{color:#bbb}
+.btn-login{
+    width:100%;padding:11px;
+    background:#185FA5;color:#fff;
+    border:none;border-radius:8px;
+    font-size:14px;font-weight:600;
+    cursor:pointer;margin-top:4px;
+    transition:opacity .15s;
+}
+.btn-login:hover{opacity:.88}
+.footer-text{
+    text-align:center;font-size:13px;
+    color:#888;margin-top:1.25rem;
+}
+.footer-text a{color:#185FA5;text-decoration:none;font-weight:500}
+.footer-text a:hover{text-decoration:underline}
+.side-tag{
+    display:inline-block;font-size:11px;
+    background:#E6F1FB;color:#185FA5;
+    padding:2px 8px;border-radius:5px;
+    font-weight:500;margin-bottom:6px;
+}
+{% if error %}
+.error-msg{
+    background:#FCEBEB;color:#A32D2D;
+    border:1px solid #f7c1c1;border-radius:8px;
+    font-size:13px;padding:9px 12px;margin-bottom:12px;
+    display:flex;align-items:center;gap:7px;
+}
+{% endif %}
+</style>
+</head>
+<body>
+<div class="card">
+    <div class="logo-wrap">
+        <img src="{{ url_for('static', filename='images/LOGO1.svg') }}" width="160">
+    </div>
+    <div class="divider"></div>
+    <div class="card-title">Sign in to your account</div>
+    <div class="card-sub">Enter your credentials to continue</div>
+
+    {% if error %}
+    <div class="error-msg">&#9888; {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+        <div class="field">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Enter your username" autocomplete="username">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        <button class="btn-login" type="submit">Sign in &#8594;</button>
+    </form>
+
+    <p class="footer-text">
+        Don't have an account? <a href="/register">Create one</a>
+    </p>
+</div>
+</body>
+</html>

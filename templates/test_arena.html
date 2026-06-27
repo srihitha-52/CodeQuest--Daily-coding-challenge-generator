@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Test Arena</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+    font-family:system-ui,-apple-system,sans-serif;
+    background:#f5f5f3;height:100vh;
+    display:flex;flex-direction:column;overflow:hidden;
+}
+
+/* ── Timer bar ── */
+.timer-bar{
+    display:flex;align-items:center;
+    justify-content:space-between;
+    padding:0 1.25rem;height:50px;
+    background:#1E3A5F;flex-shrink:0;
+    gap:16px;
+}
+.timer-bar-left{display:flex;align-items:center;gap:12px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:#378ADD}
+.test-label{font-size:13px;font-weight:600;color:rgba(255,255,255,.7)}
+.test-title{font-size:14px;font-weight:700;color:#fff}
+
+/* ── Question nav pills ── */
+.q-nav{display:flex;gap:7px;align-items:center}
+.q-pill{
+    width:32px;height:32px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:600;cursor:pointer;
+    border:2px solid rgba(255,255,255,.2);
+    color:rgba(255,255,255,.7);background:transparent;
+    transition:all .15s;
+}
+.q-pill:hover{border-color:#378ADD;color:#fff}
+.q-pill.active{background:#378ADD;border-color:#378ADD;color:#fff}
+.q-pill.solved{background:#3B6D11;border-color:#3B6D11;color:#fff}
+.q-pill.attempted{border-color:#EF9F27;color:#EF9F27}
+
+/* ── Timer ── */
+.timer-center{
+    display:flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,.08);
+    border-radius:10px;padding:5px 16px;
+}
+.timer-display{
+    font-size:22px;font-weight:700;
+    font-family:'Courier New',monospace;
+    color:#fff;letter-spacing:2px;
+}
+.timer-display.warning{color:#f38ba8;animation:pulse 1s infinite}
+.timer-lbl{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.05em}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ── Timer bar right ── */
+.timer-bar-right{display:flex;align-items:center;gap:8px}
+.btn-submit-test{
+    display:flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:600;
+    background:#E24B4A;color:#fff;
+    border:none;padding:7px 18px;
+    border-radius:8px;cursor:pointer;
+    transition:opacity .15s;
+}
+.btn-submit-test:hover{opacity:.85}
+
+/* ── Three-panel layout ── */
+.main{
+    display:grid;
+    grid-template-columns:260px 260px 1fr;
+    flex:1;overflow:hidden;
+}
+.panel{
+    display:flex;flex-direction:column;
+    overflow:hidden;border-right:1px solid #e5e5e5;
+    background:#fff;
+}
+.panel:last-child{border-right:none;background:#1e1e2e}
+.panel-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 .875rem;height:36px;
+    background:#fff;border-bottom:1px solid #e5e5e5;flex-shrink:0;
+}
+.panel-title{
+    font-size:11px;font-weight:600;color:#888;
+    text-transform:uppercase;letter-spacing:.06em;
+}
+.panel-body{flex:1;overflow-y:auto;padding:.875rem}
+.panel-body::-webkit-scrollbar{width:3px}
+.panel-body::-webkit-scrollbar-thumb{background:#e0e0e0;border-radius:2px}
+
+/* ── Problem panel ── */
+.prob-nav{
+    display:flex;gap:6px;margin-bottom:1rem;
+}
+.prob-nav-btn{
+    flex:1;padding:6px;border-radius:7px;
+    font-size:12px;font-weight:600;cursor:pointer;
+    border:1px solid #e0e0e0;background:#f5f5f3;
+    color:#555;transition:all .15s;text-align:center;
+}
+.prob-nav-btn:hover{background:#185FA5;color:#fff;border-color:#185FA5}
+.prob-nav-btn.active-prob{background:#185FA5;color:#fff;border-color:#185FA5}
+.prob-header{
+    display:flex;align-items:center;gap:7px;
+    margin-bottom:.75rem;
+}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:500}
+.b-easy{background:#EAF3DE;color:#3B6D11}
+.b-medium{background:#FAEEDA;color:#854F0B}
+.b-hard{background:#FCEBEB;color:#A32D2D}
+.b-topic{background:#E6F1FB;color:#185FA5}
+.prob-title{font-size:15px;font-weight:600;color:#111;margin-bottom:.75rem}
+.sec-label{
+    font-size:10px;font-weight:600;color:#bbb;
+    text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px;
+}
+.sec-label:first-of-type{margin-top:0}
+.sec-text{font-size:12px;color:#333;line-height:1.65}
+.divider{height:1px;background:#f5f5f3;margin:10px 0}
+.constraints-box{
+    background:#fafaf8;border:1px solid #ececea;
+    border-radius:6px;padding:8px 10px;
+    font-size:11px;color:#555;line-height:1.6;font-family:monospace;
+}
+
+/* ── Test case panel ── */
+.tc-tabs{display:flex;border-bottom:1px solid #e5e5e5;flex-shrink:0;background:#fff}
+.tc-tab{
+    font-size:11px;padding:7px 12px;cursor:pointer;
+    color:#999;border-bottom:2px solid transparent;transition:all .15s;
+}
+.tc-tab.active{color:#111;font-weight:600;border-bottom-color:#378ADD}
+.tc-card{border:1px solid #ececea;border-radius:7px;overflow:hidden;margin-bottom:8px}
+.tc-card-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:6px 10px;background:#f8f8f6;border-bottom:1px solid #ececea;
+}
+.tc-num{font-size:11px;font-weight:600;color:#666}
+.tc-vis-badge{font-size:10px;padding:1px 7px;border-radius:4px;background:#E6F1FB;color:#185FA5;font-weight:500}
+.tc-body{padding:8px 10px}
+.tc-row{margin-bottom:7px}
+.tc-row:last-child{margin-bottom:0}
+.tc-field{font-size:10px;font-weight:600;color:#bbb;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.tc-value{font-size:11px;font-family:monospace;color:#222;background:#f5f5f3;border-radius:4px;padding:5px 7px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.tc-output-val{font-size:11px;font-family:monospace;background:#EAF3DE;color:#3B6D11;border-radius:4px;padding:5px 7px;line-height:1.5}
+.run-placeholder{text-align:center;padding:2rem .5rem;color:#bbb;font-size:12px}
+.tc-run-card{border:1px solid #ececea;border-radius:7px;overflow:hidden;margin-bottom:8px}
+.tc-run-header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f8f8f6;border-bottom:1px solid #ececea}
+.result-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.result-ac{background:#EAF3DE;color:#3B6D11}
+.result-wa{background:#FCEBEB;color:#A32D2D}
+
+/* ── Editor panel ── */
+.editor-toolbar{
+    display:flex;align-items:center;gap:7px;
+    padding:0 .875rem;height:36px;
+    background:#2a2a3e;border-bottom:1px solid #313244;flex-shrink:0;
+}
+.lang-select{
+    font-size:11px;padding:3px 7px;border-radius:6px;
+    border:1px solid #444;background:#1e1e2e;color:#cdd6f4;cursor:pointer;outline:none;
+}
+.spacer{flex:1}
+.btn-run{
+    display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;
+    background:#2a2a3e;color:#cdd6f4;border:1px solid #444;
+    padding:4px 13px;border-radius:6px;cursor:pointer;transition:all .15s;
+}
+.btn-run:hover{background:#444;color:#fff}
+.btn-save{
+    display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;
+    background:#3B6D11;color:#fff;border:none;
+    padding:4px 13px;border-radius:6px;cursor:pointer;transition:opacity .15s;
+}
+.btn-save:hover{opacity:.85}
+.editor-box{
+    flex:1;display:flex;flex-direction:column;
+    margin:.75rem;border:1px solid #313244;
+    border-radius:8px;overflow:hidden;min-height:0;
+}
+.editor-inner{display:flex;flex:1;overflow:hidden;background:#1e1e2e}
+.line-nums{
+    padding:10px 6px;text-align:right;font-size:12px;
+    font-family:'Courier New',monospace;line-height:1.6;color:#6272a4;
+    background:#1e1e2e;user-select:none;min-width:38px;
+    border-right:1px solid #313244;overflow:hidden;flex-shrink:0;
+}
+.code-area{
+    flex:1;padding:10px;font-size:12px;font-family:'Courier New',monospace;
+    line-height:1.6;background:transparent;border:none;outline:none;
+    color:#cdd6f4;resize:none;caret-color:#cdd6f4;
+}
+.code-area::placeholder{color:#6272a4}
+.output-section{
+    flex-shrink:0;border-top:1px solid #313244;
+    background:#181825;height:42%;display:flex;
+    flex-direction:column;min-height:180px;max-height:320px;
+}
+.output-tabs{display:flex;padding:0 10px;border-bottom:1px solid #313244;flex-shrink:0}
+.output-tab{
+    font-size:11px;padding:6px 11px;cursor:pointer;
+    color:#6272a4;border-bottom:2px solid transparent;transition:all .15s;
+}
+.output-tab.active{color:#cdd6f4;border-bottom-color:#378ADD}
+.output-body{
+    flex:1;padding:8px 12px;font-size:11px;
+    font-family:'Courier New',monospace;overflow-y:auto;
+    line-height:1.6;white-space:pre-wrap;
+}
+.out-default{color:#6272a4}
+.out-success{color:#a6e3a1}
+.out-error{color:#f38ba8}
+.out-info{color:#89b4fa}
+
+/* ── Results overlay ── */
+.results-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);
+    display:none;align-items:center;justify-content:center;
+    z-index:1000;backdrop-filter:blur(4px);
+}
+.results-overlay.visible{display:flex}
+.results-modal{
+    background:#fff;border-radius:16px;
+    width:90%;max-width:680px;max-height:88vh;
+    overflow-y:auto;
+}
+.results-modal::-webkit-scrollbar{width:3px}
+.results-modal::-webkit-scrollbar-thumb{background:#e0e0e0;border-radius:2px}
+.modal-header{
+    background:#1E3A5F;padding:1.5rem 2rem;
+    border-radius:16px 16px 0 0;
+    display:flex;align-items:center;justify-content:space-between;
+}
+.modal-title{font-size:18px;font-weight:700;color:#fff}
+.modal-sub{font-size:13px;color:rgba(255,255,255,.6);margin-top:3px}
+.modal-body{padding:1.75rem 2rem}
+.result-summary{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:12px;margin-bottom:1.75rem;
+}
+.res-stat{
+    background:#f8f8f6;border-radius:10px;
+    padding:1rem;text-align:center;
+}
+.res-stat-val{font-size:26px;font-weight:700;color:#111;margin-bottom:3px}
+.res-stat-lbl{font-size:11px;color:#888}
+.result-row{
+    border:1px solid #e5e5e5;border-radius:10px;
+    overflow:hidden;margin-bottom:10px;
+}
+.result-row-header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px;background:#f8f8f6;
+    border-bottom:1px solid #e5e5e5;
+}
+.result-prob-title{font-size:13px;font-weight:600;color:#111}
+.result-verdict{font-size:12px;font-weight:600}
+.verdict-ac{color:#3B6D11}
+.verdict-wa{color:#A32D2D}
+.verdict-na{color:#888}
+.result-row-body{
+    padding:10px 14px;display:flex;
+    align-items:center;gap:12px;
+}
+.result-prog-track{
+    flex:1;height:7px;background:#f0f0ee;
+    border-radius:4px;overflow:hidden;
+}
+.result-prog-fill{height:100%;border-radius:4px;background:#378ADD}
+.result-prog-fill.full{background:#3B6D11}
+.result-prog-fill.zero{background:#e5e5e5}
+.result-cases{font-size:12px;color:#888;white-space:nowrap}
+.result-diff-badge{font-size:11px;padding:2px 8px;border-radius:5px;font-weight:500}
+.modal-footer{
+    padding:1.25rem 2rem 1.75rem;
+    display:flex;align-items:center;justify-content:space-between;
+    border-top:1px solid #f0f0ee;
+}
+.modal-footer-left{font-size:13px;color:#888}
+.btn-dashboard{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:600;background:#185FA5;color:#fff;
+    border:none;padding:10px 22px;border-radius:9px;
+    cursor:pointer;text-decoration:none;transition:opacity .15s;
+}
+.btn-dashboard:hover{opacity:.88}
+.btn-retry{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:600;background:#f5f5f3;color:#111;
+    border:1px solid #e0e0e0;padding:10px 20px;border-radius:9px;
+    cursor:pointer;transition:all .15s;
+}
+.btn-retry:hover{background:#111;color:#fff}
+.trophy{font-size:48px;text-align:center;display:block;margin-bottom:.5rem}
+.result-heading{font-size:20px;font-weight:700;color:#111;text-align:center;margin-bottom:4px}
+.result-subheading{font-size:13px;color:#888;text-align:center;margin-bottom:1.5rem}
+</style>
+</head>
+<body>
+
+<!-- Timer bar -->
+<div class="timer-bar">
+    <div class="timer-bar-left">
+        <div class="logo-dot"></div>
+        <div>
+            <div class="test-label">CodeQuest &mdash; Test Arena</div>
+        </div>
+        <div class="q-nav" id="q-nav">
+            {% for p in problems %}
+            <div class="q-pill {% if loop.first %}active{% endif %}"
+                 id="qpill-{{ loop.index0 }}"
+                 onclick="switchQuestion({{ loop.index0 }})">
+                {{ loop.index }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="timer-center">
+        <div>
+            <div class="timer-lbl" style="text-align:center">Time Left</div>
+            <div class="timer-display" id="timer-display">
+                {{ '%02d'|format(minutes) }}:00
+            </div>
+        </div>
+    </div>
+
+    <div class="timer-bar-right">
+        <button class="btn-submit-test" onclick="confirmSubmitTest()">
+            &#9632; Submit Test
+        </button>
+    </div>
+</div>
+
+<!-- Three-panel layout -->
+<div class="main">
+
+    <!-- ── Panel 1: Problem Statement ── -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">&#128196; Problem</div>
+            <div style="display:flex;gap:4px" id="prob-badges"></div>
+        </div>
+        <div class="panel-body" id="prob-panel">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- ── Panel 2: Test Cases ── -->
+    <div class="panel" style="display:flex;flex-direction:column;overflow:hidden">
+        <div class="panel-header">
+            <div class="panel-title">&#9881; Test Cases</div>
+        </div>
+        <div class="tc-tabs">
+            <div class="tc-tab active" onclick="switchTab('sample',this)">Sample</div>
+            <div class="tc-tab" onclick="switchTab('runout',this)">Run Output</div>
+        </div>
+        <div class="panel-body" id="tab-sample"></div>
+        <div class="panel-body" id="tab-runout" style="display:none">
+            <div class="run-placeholder" id="run-placeholder">
+                <div style="font-size:22px;margin-bottom:6px">&#9654;</div>
+                <div style="font-weight:600;color:#777;margin-bottom:3px">No output yet</div>
+                <div>Hit Run to see results here.</div>
+            </div>
+            <div id="run-results"></div>
+        </div>
+    </div>
+
+    <!-- ── Panel 3: Editor ── -->
+    <div class="panel">
+        <div class="editor-toolbar">
+            <select class="lang-select" id="lang">
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+                <option value="javascript">JavaScript</option>
+            </select>
+            <div class="spacer"></div>
+            <button class="btn-run" onclick="runCode()">&#9654; Run</button>
+            <button class="btn-save" onclick="saveCode()">&#10003; Save</button>
+        </div>
+        <div class="editor-box">
+            <div class="editor-inner">
+                <div class="line-nums" id="line-nums">1</div>
+                <textarea class="code-area" id="code-editor"
+                    spellcheck="false"
+                    placeholder="# Write your solution here..."></textarea>
+            </div>
+            <div class="output-section">
+                <div class="output-tabs">
+                    <div class="output-tab active" onclick="switchOutputTab('console',this)">Console</div>
+                    <div class="output-tab" onclick="switchOutputTab('verdict',this)">Verdict</div>
+                </div>
+                <div class="output-body" id="out-console">
+                    <span class="out-default">Run your code to see output...</span>
+                </div>
+                <div class="output-body" id="out-verdict" style="display:none">
+                    <span class="out-default">Submit test to see verdict...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results overlay -->
+<div class="results-overlay" id="results-overlay">
+    <div class="results-modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title">Test Results</div>
+                <div class="modal-sub" id="modal-sub">Here's how you did</div>
+            </div>
+            <div style="font-size:30px" id="modal-trophy">🏆</div>
+        </div>
+        <div class="modal-body">
+            <span class="trophy" id="result-trophy">🏆</span>
+            <div class="result-heading" id="result-heading">Test Complete!</div>
+            <div class="result-subheading" id="result-subheading"></div>
+
+            <div class="result-summary">
+                <div class="res-stat">
+                    <div class="res-stat-val" id="res-solved" style="color:#3B6D11">0</div>
+                    <div class="res-stat-lbl">Problems Solved</div>
+                </div>
+                <div class="res-stat">
+                    <div class="res-stat-val" id="res-time">00:00</div>
+                    <div class="res-stat-lbl">Time Taken</div>
+                </div>
+                <div class="res-stat">
+                    <div class="res-stat-val" id="res-accuracy" style="color:#185FA5">0%</div>
+                    <div class="res-stat-lbl">Test Cases Passed</div>
+                </div>
+            </div>
+
+            <div id="result-rows"></div>
+        </div>
+        <div class="modal-footer">
+            <div class="modal-footer-left" id="footer-time-msg"></div>
+            <div style="display:flex;gap:8px">
+                <button class="btn-retry" onclick="closeArena()">&#10005; Close</button>
+                <button class="btn-dashboard" onclick="goToDashboard()">&#8592; Dashboard</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── Problem data from Flask ───────────────────────────────────────────────────
+const PROBLEMS = {{ problems | tojson }};
+const TEST_CASES = {{ test_cases | tojson }};
+const TOTAL_MINUTES = {{ minutes }};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentQ  = 0;
+let timeLeft  = TOTAL_MINUTES * 60;
+let timerInt  = null;
+let startTime = Date.now();
+
+// Per-question saved code and language
+const savedCode = {};
+const savedLang = {};
+PROBLEMS.forEach((p, i) => {
+    savedCode[i] = '';
+    savedLang[i] = 'python';
+});
+
+// ── Start timer ───────────────────────────────────────────────────────────────
+function startTimer(){
+    updateTimerDisplay();
+    timerInt = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if(timeLeft <= 0){
+            clearInterval(timerInt);
+            alert('Time is up! Submitting your test...');
+            submitTest();
+        }
+    }, 1000);
+}
+
+function goToDashboard(){
+    // If opened in a new tab, close it and redirect the opener
+    if(window.opener && !window.opener.closed){
+        window.opener.location.href = '/dashboard';
+        window.close();
+    } else {
+        // Fallback — just navigate in same tab
+        window.location.href = '/dashboard';
+    }
+}
+
+function closeArena(){
+    if(window.opener && !window.opener.closed){
+        window.close();
+    } else {
+        window.location.href = '/daily';
+    }
+}
+
+function updateTimerDisplay(){
+    const m  = Math.floor(timeLeft / 60);
+    const s  = timeLeft % 60;
+    const el = document.getElementById('timer-display');
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.classList.toggle('warning', timeLeft <= 300);
+}
+
+function getTimeUsed(){
+    return Math.floor((Date.now() - startTime) / 1000);
+}
+
+// ── Question switching ────────────────────────────────────────────────────────
+function switchQuestion(idx){
+    // Save current editor state
+    savedCode[currentQ] = document.getElementById('code-editor').value;
+    savedLang[currentQ] = document.getElementById('lang').value;
+
+    currentQ = idx;
+
+    // Update pills
+    document.querySelectorAll('.q-pill').forEach((p, i) => {
+        p.classList.toggle('active', i === idx);
+    });
+
+    // Load problem
+    renderProblem(idx);
+    renderTestCases(idx);
+
+    // Restore editor
+    document.getElementById('code-editor').value = savedCode[idx] || '';
+    document.getElementById('lang').value         = savedLang[idx] || 'python';
+    updateLineNumbers();
+
+    // Reset output
+    setConsole('<span class="out-default">Run your code to see output...</span>');
+    document.getElementById('run-placeholder').style.display = '';
+    document.getElementById('run-results').innerHTML = '';
+    switchTab('sample', document.querySelectorAll('.tc-tab')[0]);
+}
+
+function renderProblem(idx){
+    const p = PROBLEMS[idx];
+    document.getElementById('prob-badges').innerHTML = `
+        <span class="badge b-${p.difficulty.toLowerCase()}">${p.difficulty}</span>
+        <span class="badge b-topic">${p.topic}</span>`;
+
+    document.getElementById('prob-panel').innerHTML = `
+        <div style="margin-bottom:.75rem">
+            <div style="font-size:10px;font-weight:600;color:#185FA5;margin-bottom:4px">
+                PROBLEM ${idx+1} OF ${PROBLEMS.length}
+            </div>
+            <div class="prob-title">${escHtml(p.title)}</div>
+        </div>
+        <div class="sec-label">Description</div>
+        <p class="sec-text">${escHtml(p.problem_statement)}</p>
+        <div class="divider"></div>
+        <div class="sec-label">Explanation</div>
+        <p class="sec-text">${escHtml(p.explanation)}</p>
+        <div class="divider"></div>
+        <div class="sec-label">Input Format</div>
+        <p class="sec-text">${escHtml(p.input_format)}</p>
+        <div class="divider"></div>
+        <div class="sec-label">Output Format</div>
+        <p class="sec-text">${escHtml(p.output_format)}</p>
+        <div class="divider"></div>
+        <div class="sec-label">Constraints</div>
+        <div class="constraints-box">${escHtml(p.constraints)}</div>`;
+}
+
+function renderTestCases(idx){
+    const pid  = PROBLEMS[idx].id;
+    const tcs  = TEST_CASES[pid] || [];
+    document.getElementById('tab-sample').innerHTML = tcs.length
+        ? tcs.map((tc, i) => `
+            <div class="tc-card">
+                <div class="tc-card-header">
+                    <span class="tc-num">Case ${i+1}</span>
+                    <span class="tc-vis-badge">Visible</span>
+                </div>
+                <div class="tc-body">
+                    <div class="tc-row">
+                        <div class="tc-field">Input</div>
+                        <div class="tc-value">${escHtml(tc.input_data)}</div>
+                    </div>
+                    <div class="tc-row">
+                        <div class="tc-field">Expected Output</div>
+                        <div class="tc-output-val">${escHtml(tc.expected_output)}</div>
+                    </div>
+                </div>
+            </div>`).join('')
+        : '<div style="color:#bbb;font-size:12px;text-align:center;padding:1rem">No sample cases.</div>';
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(name, el){
+    document.getElementById('tab-sample').style.display  = name==='sample'  ? '' : 'none';
+    document.getElementById('tab-runout').style.display  = name==='runout'  ? '' : 'none';
+    document.querySelectorAll('.tc-tab').forEach(t => t.classList.remove('active'));
+    if(el) el.classList.add('active');
+}
+
+function switchOutputTab(name, el){
+    document.getElementById('out-console').style.display = name==='console' ? '' : 'none';
+    document.getElementById('out-verdict').style.display = name==='verdict' ? '' : 'none';
+    document.querySelectorAll('.output-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+// ── Line numbers ──────────────────────────────────────────────────────────────
+const editor   = document.getElementById('code-editor');
+const lineNums = document.getElementById('line-nums');
+
+function updateLineNumbers(){
+    const lines = editor.value.split('\n').length;
+    lineNums.innerHTML = Array.from({length:lines},(_,i)=>i+1).join('<br>');
+}
+editor.addEventListener('input', updateLineNumbers);
+editor.addEventListener('keydown', e => {
+    if(e.key==='Tab'){
+        e.preventDefault();
+        const s = editor.selectionStart;
+        editor.value = editor.value.substring(0,s)+'    '+editor.value.substring(editor.selectionEnd);
+        editor.selectionStart = editor.selectionEnd = s+4;
+        updateLineNumbers();
+    }
+});
+editor.addEventListener('scroll', () => { lineNums.scrollTop = editor.scrollTop; });
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function escHtml(s){
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function setConsole(html){
+    document.getElementById('out-console').innerHTML = html;
+    switchOutputTab('console', document.querySelectorAll('.output-tab')[0]);
+}
+
+// ── Save code for current question ───────────────────────────────────────────
+function saveCode(){
+    savedCode[currentQ] = editor.value;
+    savedLang[currentQ] = document.getElementById('lang').value;
+    const btn = document.querySelector('.btn-save');
+    btn.textContent = '✓ Saved!';
+    setTimeout(() => { btn.innerHTML = '&#10003; Save'; }, 1200);
+
+    // Mark pill as attempted
+    const pill = document.getElementById(`qpill-${currentQ}`);
+    if(editor.value.trim() && !pill.classList.contains('solved')){
+        pill.classList.add('attempted');
+    }
+}
+
+// ── Run code ──────────────────────────────────────────────────────────────────
+function runCode(){
+    savedCode[currentQ] = editor.value;
+    const code = editor.value.trim();
+    if(!code){ setConsole('<span class="out-error">Nothing to run.</span>'); return; }
+    setConsole('<span class="out-info">Running against sample cases...</span>');
+
+    fetch('/run', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+            code,
+            language: document.getElementById('lang').value,
+            problem_id: PROBLEMS[currentQ].id,
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        const lines = (data.results||[]).map((r,i) =>
+            `<span class="${r.passed?'out-success':'out-error'}">Case ${i+1}: ${r.passed?'✓ Passed':'✗ Failed'} — ${escHtml(r.actual)}</span>`
+        ).join('\n');
+        setConsole(lines || '<span class="out-default">No output.</span>');
+
+        const results = data.results || [];
+        if(results.length){
+            document.getElementById('run-placeholder').style.display = 'none';
+            document.getElementById('run-results').innerHTML = results.map((r,i) => `
+                <div class="tc-run-card">
+                    <div class="tc-run-header">
+                        <span class="tc-num">Case ${i+1}</span>
+                        <span class="result-badge ${r.passed?'result-ac':'result-wa'}">
+                            ${r.passed?'&#10003; Passed':'&#10007; Wrong'}
+                        </span>
+                    </div>
+                    <div class="tc-body">
+                        <div class="tc-row"><div class="tc-field">Input</div>
+                            <div class="tc-value">${escHtml(r.input)}</div></div>
+                        <div class="tc-row"><div class="tc-field">Your Output</div>
+                            <div class="tc-value">${escHtml(r.actual)}</div></div>
+                        <div class="tc-row"><div class="tc-field">Expected</div>
+                            <div class="tc-output-val">${escHtml(r.expected)}</div></div>
+                    </div>
+                </div>`).join('');
+            switchTab('runout', document.querySelectorAll('.tc-tab')[1]);
+        }
+    })
+    .catch(() => setConsole('<span class="out-error">Error connecting to server.</span>'));
+}
+
+// ── Confirm & submit test ────────────────────────────────────────────────────
+function confirmSubmitTest(){
+    // Save current editor before submitting
+    savedCode[currentQ] = editor.value;
+    savedLang[currentQ] = document.getElementById('lang').value;
+
+    const unattempted = PROBLEMS.filter((_, i) => !savedCode[i] || !savedCode[i].trim()).length;
+    const msg = unattempted > 0
+        ? `You have ${unattempted} unattempted problem(s). Submit anyway?`
+        : 'Submit your test? This cannot be undone.';
+    if(confirm(msg)) submitTest();
+}
+
+function submitTest(){
+    clearInterval(timerInt);
+    const timeUsed = getTimeUsed();
+
+    const submissions = PROBLEMS.map((p, i) => ({
+        problem_id: p.id,
+        title:      p.title,
+        difficulty: p.difficulty,
+        code:       savedCode[i] || '',
+        language:   savedLang[i] || 'python',
+    }));
+
+    fetch('/test/submit_all', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ submissions, time_taken: timeUsed })
+    })
+    .then(r => r.json())
+    .then(data => showResults(data, timeUsed))
+    .catch(() => alert('Error submitting test. Please try again.'));
+}
+
+// ── Show results overlay ──────────────────────────────────────────────────────
+function showResults(data, timeUsed){
+    const solved  = data.total_passed || 0;
+    const total   = data.total_problems || PROBLEMS.length;
+    const results = data.results || [];
+
+    // Time formatting
+    const clampedTime = Math.min(timeUsed, TOTAL_MINUTES * 60);
+    const um = Math.floor(clampedTime / 60);
+    const us = clampedTime % 60;
+    const timeStr = `${String(um).padStart(2,'0')}:${String(us).padStart(2,'0')}`;
+
+    // Accuracy across all test cases
+    let totalTC = 0, passedTC = 0;
+    results.forEach(r => { totalTC += r.total||0; passedTC += r.passed||0; });
+    const accuracy = totalTC > 0 ? Math.round((passedTC/totalTC)*100) : 0;
+
+    // Trophy and message
+    const perfect = solved === total;
+    const trophy  = perfect ? '🏆' : solved > 0 ? '⭐' : '💪';
+    const heading = perfect ? 'Perfect Score!' : solved > 0 ? 'Good Effort!' : 'Keep Practising!';
+    const subhead = perfect
+        ? `You solved all ${total} problems with ${accuracy}% test case accuracy!`
+        : `You solved ${solved} of ${total} problems. ${accuracy}% test cases passed.`;
+
+    document.getElementById('result-trophy').textContent    = trophy;
+    document.getElementById('result-heading').textContent   = heading;
+    document.getElementById('result-subheading').textContent= subhead;
+    document.getElementById('res-solved').textContent       = `${solved}/${total}`;
+    document.getElementById('res-time').textContent         = timeStr;
+    document.getElementById('res-accuracy').textContent     = `${accuracy}%`;
+    document.getElementById('modal-sub').textContent        =
+        `${TOTAL_MINUTES}-minute test · ${total} problems`;
+    document.getElementById('footer-time-msg').textContent  =
+        `Completed in ${um}m ${us}s of ${TOTAL_MINUTES} minutes`;
+
+    // Per-problem result rows
+    const diffClass = d => ({Easy:'b-easy',Medium:'b-medium',Hard:'b-hard'}[d]||'');
+    document.getElementById('result-rows').innerHTML = results.map(r => {
+        const ac   = r.status === 'accepted';
+        const na   = r.status === 'not_attempted';
+        const pct  = r.total > 0 ? Math.round((r.passed/r.total)*100) : 0;
+        const fillCls = ac ? 'full' : r.passed === 0 ? 'zero' : '';
+        return `
+        <div class="result-row">
+            <div class="result-row-header">
+                <div>
+                    <span class="result-prob-title">${escHtml(r.title)}</span>
+                    <span class="result-diff-badge ${diffClass(r.difficulty)}"
+                          style="margin-left:7px">${r.difficulty||''}</span>
+                </div>
+                <span class="result-verdict ${ac?'verdict-ac':na?'verdict-na':'verdict-wa'}">
+                    ${ac?'✓ Accepted':na?'— Not Attempted':'✗ '+escHtml(r.verdict)}
+                </span>
+            </div>
+            ${!na ? `
+            <div class="result-row-body">
+                <div class="result-prog-track">
+                    <div class="result-prog-fill ${fillCls}" style="width:${pct}%"></div>
+                </div>
+                <div class="result-cases">${r.passed} / ${r.total} cases</div>
+            </div>` : ''}
+        </div>`;
+    }).join('');
+
+    // Mark solved pills
+    results.forEach((r, i) => {
+        const pill = document.getElementById(`qpill-${i}`);
+        if(pill){
+            pill.classList.remove('attempted');
+            if(r.status === 'accepted') pill.classList.add('solved');
+        }
+    });
+
+    document.getElementById('results-overlay').classList.add('visible');
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+renderProblem(0);
+renderTestCases(0);
+startTimer();
+</script>
+</body>
+</html>
